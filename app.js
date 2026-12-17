@@ -119,16 +119,15 @@ addEventListener('scroll', () => { if (!pide) { pide = true; requestAnimationFra
 
 /* ---------- Trabajos: al pasar por arriba se enciende y se reproduce ---------- */
 $$('.panel').forEach(o => {
-  { const cc = $('canvas', o); cc.width = 640; cc.height = 400; }
-  const N = +o.dataset.p, PASO = o.dataset.alto ? +o.dataset.alto * .625 / (N - 1) : 0, c = $('canvas', o), x = c.getContext('2d'), av = $('.avance', o); let f = null, viva = false, t = 0, ult = 0, pedido = 0;
-  const cargar = () => { if (f) return; f = []; for (let i = 0; i < N; i++) { const g = new Image(); g.decoding = 'async'; g.src = `pantalla/${o.dataset.k}-p-${dos(i)}.webp`; f.push(g); } };
-  const paso = now => {
-    if (!viva) return; const dt = Math.min(.05, (now - ult) / 1000 || 0); ult = now;
-    const q = t * (N - 1), i = Math.floor(q), k2 = Math.min(N - 1, i + 1), m = q - i; if (f[i].complete && f[i].naturalWidth) { const sc = c.height / 600, d = PASO * m; if (PASO && d > .3 && k2 > i && f[k2].complete && f[k2].naturalWidth) { x.drawImage(f[i], 0, d, 960, 600 - d, 0, 0, c.width, c.height - d * sc); x.drawImage(f[k2], 0, 600 - d, 960, d, 0, c.height - d * sc, c.width, d * sc); } else x.drawImage(f[i], 0, 0, c.width, c.height); av.style.transform = `scaleX(${t})`; t += dt / 9; if (t >= 1) t = 0; }
-    pedido = requestAnimationFrame(paso);
-  };
-  const prende = () => { if (viva) return; cargar(); viva = true; ult = 0; x.drawImage(f[0].complete && f[0].naturalWidth ? f[0] : $('img', o), 0, 0, c.width, c.height); o.classList.add('viva'); if (!quieto) pedido = requestAnimationFrame(paso); };
-  const apaga = () => { viva = false; cancelAnimationFrame(pedido); o.classList.remove('viva'); t = 0; av.style.transform = ''; };
+  /* Video corto, mudo y en bucle (se hace con herramientas/filmar-demo.mjs). Se descarga recién cuando la demo se enciende a la vista,
+     anda de a uno y se frena fuera de pantalla. Con movimiento reducido o ahorro de datos queda la imagen fija. */
+  const v = $('video', o), av = $('.avance', o), fijo = quieto || navigator.connection?.saveData; let viva = false, ve = false, linea = null;
+  const sigue = () => { if (!viva || !ve || fijo) return v.pause(); if (!v.src) v.src = `pantalla/${o.dataset.k}.mp4`; v.play().catch(() => {}); };
+  v.addEventListener('playing', () => { v.classList.add('anda'); linea?.cancel(); linea = av.animate({ transform: ['scaleX(0)', 'scaleX(1)'] }, { duration: v.duration * 1000, iterations: Infinity }); linea.currentTime = v.currentTime * 1000; });
+  ['pause', 'waiting'].forEach(k => v.addEventListener(k, () => linea?.pause()));
+  new IntersectionObserver(e => { ve = e[e.length - 1].isIntersecting; sigue(); }).observe(v);
+  const prende = () => { if (viva) return; viva = true; o.classList.add('viva'); if (v.src) v.currentTime = 0; sigue(); };
+  const apaga = () => { if (!viva) return; viva = false; o.classList.remove('viva'); sigue(); linea?.cancel(); };
   if (toca) new IntersectionObserver(e => e[0].intersectionRatio > .85 ? prende() : apaga(), { threshold: [0, .85, 1], rootMargin: '-10% 0px -10% 0px' }).observe($('.vidrio', o));
   else { o.addEventListener('pointerenter', prende); o.addEventListener('pointerleave', () => { if (!o.classList.contains('act')) apaga(); }); }
   o.addEventListener('prender', prende); o.addEventListener('apagar', apaga);
