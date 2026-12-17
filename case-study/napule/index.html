@@ -1,0 +1,892 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8"><meta name="robots" content="noindex, nofollow"><meta name="description" content="Propuesta de diseño de Vermelion Studio. No es la web oficial de Napulè.">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Napulè — Cucina napoletana en Caballito</title>
+<link rel="preload" as="image" href="assets/escena.webp" media="(min-width:761px)">
+<link rel="preload" as="image" href="assets/escena-vertical.webp" media="(max-width:760px)">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Bodoni+Moda:ital,opsz,wght@0,6..96,400..600;1,6..96,400&family=Inter+Tight:wght@400;500&display=swap" rel="stylesheet">
+<style>
+:root{
+  --crema:#efe4cc;
+  --oro:#c8a25a;
+  --oro-claro:#f1dca0;
+  --sans:"Inter Tight",system-ui,sans-serif;
+  --serif:"Bodoni Moda",Didot,serif;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{background:#000;color:var(--crema)}
+body{font-family:var(--sans);-webkit-font-smoothing:antialiased;overflow-x:hidden}
+a{color:inherit;text-decoration:none}
+
+/* ============ PORTADA ============
+   Todo se ubica con JS según dónde empieza la pintura en la escena (ver "layout" abajo):
+   el título queda detrás del contorno sin perderse y el logo con los querubines siempre en el negro. */
+.portada{position:relative;height:100svh;min-height:560px;overflow:hidden;isolation:isolate;background:#000}
+.portada:not(.lista) .escena,.portada:not(.lista) .titulo,.portada:not(.lista) .logo{visibility:hidden}
+
+/* --- Escena barroca (ChatGPT), recortada con transparencia arriba --- */
+.escena{position:absolute;inset:0;z-index:2;pointer-events:none}
+.escena img{
+  position:absolute;left:var(--ix);top:var(--iy);width:var(--iw);height:var(--ih);max-width:none;
+  filter:saturate(.88) contrast(1.05) brightness(.95);
+}
+.lista .escena img{animation:abrir 2.4s cubic-bezier(.2,.7,.1,1) both}
+.escena::after{content:"";position:absolute;inset:0;pointer-events:none;
+  background:linear-gradient(0deg,rgba(0,0,0,.7) 0%,rgba(0,0,0,.2) 15%,transparent 30%);}
+@keyframes abrir{from{transform:translateY(4%);opacity:0}}
+
+/* --- BIENVENIDOS detrás de la escena (concepto CANTO) --- */
+/* BENVENUTI como antetítulo: chico, en el oro del logo (no en crema) y entre dos filetes; así acompaña y no compite */
+.titulo{position:absolute;z-index:1;left:50%;top:var(--tt);translate:calc(-50% + var(--tx,0px)) 0;pointer-events:none;display:flex;align-items:center;gap:calc(var(--tw)*.12)}
+.titulo__txt{display:block;width:var(--tw);aspect-ratio:2021/524;background:var(--oro);opacity:.92;-webkit-mask:url(assets/benvenuti.webp) center/contain no-repeat;mask:url(assets/benvenuti.webp) center/contain no-repeat}
+/* al pasar el mouse, BENVENUTI se pinta con la bandera italiana */
+.titulo__txt{position:relative;pointer-events:auto;cursor:default;transition:opacity .5s}
+.titulo__txt::after{content:"";position:absolute;inset:0;opacity:0;transition:opacity .5s ease;background:linear-gradient(90deg,#009246 0 33.4%,#f4f1e8 33.4% 66.6%,#ce2b37 66.6%)}
+.titulo__txt:hover{opacity:1}
+.titulo__txt:hover::after,.titulo__txt.tri::after{opacity:1}
+.titulo__txt.tri{opacity:1}
+.titulo__raya{display:block;width:calc(var(--tw)*.42);height:1px;background:linear-gradient(90deg,transparent,rgba(200,162,90,.55))}
+.titulo__raya:last-child{background:linear-gradient(-90deg,transparent,rgba(200,162,90,.55))}
+.lista .titulo{animation:aparecer 1.6s ease .5s both}
+
+/* --- Logo con los querubines alcanzándolo --- */
+.logo{position:absolute;z-index:5;left:50%;top:var(--T);width:var(--L);translate:-50% 0;text-align:center;isolation:isolate}
+.logo>img{display:block;width:100%;height:auto;mix-blend-mode:screen}
+.logo__bajada{display:block;margin-top:.55em;font-size:10px;letter-spacing:.42em;text-transform:uppercase;color:var(--oro);white-space:nowrap}
+.lista .logo>img,.lista .logo__bajada{animation:aparecer 1.6s ease .4s both}
+.logo::before{content:"";position:absolute;z-index:-2;left:50%;top:30%;width:200%;aspect-ratio:2/1;translate:-50% -50%;
+  background:radial-gradient(closest-side,rgba(200,162,90,.14),transparent);pointer-events:none}
+/* querubín original sobre su fondo negro (se funde con el negro de la página); la mano (84% / 51% del cuadro) toca el borde del logo */
+.angelo{
+  position:absolute;z-index:-1;width:var(--w);aspect-ratio:1;pointer-events:none;opacity:0;
+  top:calc(.30*var(--L) - .51*var(--w));
+  mix-blend-mode:lighten;filter:brightness(.97) contrast(1.08);
+  -webkit-mask-image:radial-gradient(ellipse 50% 34% at 46% 49%,#000 78%,transparent 100%);
+          mask-image:radial-gradient(ellipse 50% 34% at 46% 49%,#000 78%,transparent 100%);
+}
+.angelo img{width:100%;height:100%;display:block}
+.angelo--izq{left:calc(.06*var(--L) - .84*var(--w));transform-origin:82% 51%}
+.angelo--der{right:calc(.06*var(--L) - .84*var(--w));transform-origin:18% 51%}
+.angelo--der img{transform:scaleX(-1)}
+@keyframes aparecer{from{opacity:0}to{opacity:1}}
+
+/* --- Barra superior y textos editoriales --- */
+.meta{position:absolute;z-index:6;font-size:10.5px;letter-spacing:.2em;text-transform:uppercase;color:rgba(239,228,204,.78);line-height:1.7}
+.meta b{font-weight:500;color:var(--oro-claro)}
+.nav{top:22px;left:clamp(18px,3vw,44px);display:flex;gap:1.6em}
+.nav a{position:relative}
+.nav a::after{content:"";position:absolute;left:0;right:0;bottom:-3px;height:1px;background:var(--oro);transform:scaleX(0);transform-origin:left;transition:transform .5s}
+.nav a:hover::after{transform:scaleX(1)}
+.reserva{top:16px;right:clamp(18px,3vw,44px);border:1px solid rgba(200,162,90,.55);padding:.75em 1.3em;color:var(--oro-claro);transition:background .4s,color .4s}
+.reserva:hover{background:var(--oro);color:#000}
+.reserva .r-mov{display:none}
+/* menú y reserva con la letra de la dirección (Instrument Serif), en mayúsculas y con cuerpo */
+.nav,.reserva{font-family:"Instrument Serif",Georgia,serif;font-size:17px;letter-spacing:.07em;line-height:1.2;-webkit-text-stroke:.35px currentColor;color:#efe4cc}
+.nav{top:20px;gap:1.7em}
+.reserva{top:13px;padding:.6em 1.25em;color:var(--oro-claro)}
+.esq{bottom:22px}
+.esq--izq{left:clamp(18px,3vw,44px)}
+.esq--der{right:clamp(18px,3vw,44px);text-align:right}
+.lema{
+  position:absolute;z-index:6;left:50%;translate:-50% 0;bottom:24px;white-space:nowrap;font-family:var(--serif);font-style:italic;font-size:clamp(15px,1.3vw,21px);color:var(--oro-claro);letter-spacing:.02em;
+  text-shadow:0 2px 14px rgba(0,0,0,.95),0 0 4px rgba(0,0,0,.8);
+}
+/* la frase con la letra de BENVENUTI (lettering en máscara, color oro claro) */
+.lema{font-size:0;line-height:0;filter:drop-shadow(0 2px 10px rgba(0,0,0,.9))}
+.lema__letra{display:block;width:clamp(200px,15vw,290px);aspect-ratio:1300/104;background:var(--oro-claro);opacity:.85;-webkit-mask:url(assets/vivi.webp) center/contain no-repeat;mask:url(assets/vivi.webp) center/contain no-repeat}
+
+@media (max-width:760px){
+  .logo__bajada{letter-spacing:.3em;font-size:9px}
+  /* celular: Menú a la izquierda equilibra a Prenota a la derecha */
+  /* celular: dos botones iguales, Menú a la izquierda y Contactanos a la derecha */
+  .nav{display:block;top:14px;left:16px;width:calc(50% - 22px)}
+  .nav a:not([href*="menu"]){display:none}
+  .nav a[href*="menu"],.meta.reserva{display:flex;align-items:center;justify-content:center;box-sizing:border-box;width:100%;height:42px;padding:0;font-size:15px;border:1px solid rgba(200,162,90,.55);color:var(--oro-claro)}
+  .nav a[href*="menu"]::after{display:none}
+  .meta.reserva{right:16px;top:14px;width:calc(50% - 22px)}
+  .reserva .r-desk{display:none}
+  .reserva .r-mov{display:inline}
+  .esq{font-size:9px;bottom:18px}
+  .esq--der{display:none}
+  .esq--izq{left:0;right:0;text-align:center}
+  .lema{bottom:62px}
+}
+@media (prefers-reduced-motion:reduce){
+  *,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important}
+}
+
+/* transición portada → pizza (como Fendor): la portada queda atrás, más lenta y oscureciéndose; la pizza sube encima con un degradé */
+.portada.lgA{transform-origin:50% 100%;will-change:transform}
+.portada > .sombra{position:absolute;inset:0;z-index:70;pointer-events:none;background:#000;opacity:var(--shade,0)}
+.pizza{z-index:4}
+.costura{position:relative;z-index:5;height:0;pointer-events:none}
+.costura::before{content:"";position:absolute;left:0;right:0;bottom:0;height:75vh;background:linear-gradient(to bottom,rgba(0,0,0,0),rgba(0,0,0,.18) 25%,rgba(0,0,0,.5) 55%,rgba(0,0,0,.85) 82%,#000);opacity:var(--seam,0)}
+</style>
+</head>
+<body>
+<main>
+<section class="portada" id="inicio" aria-label="Napulè, inicio">
+
+  <nav class="meta nav" aria-label="Principal">
+    <a href="#quienes-somos">Quiénes somos</a>
+    <a href="https://napule.com.ar/menu/NAPULE_MENU.pdf" target="_blank" rel="noopener">Menú</a>
+    <a href="#ubicacion">Restaurante</a>
+  </nav>
+  <a class="meta reserva" href="https://wa.me/message/CMU5EQOZET25F1" target="_blank" rel="noopener"><span class="r-desk">Prenota · Reservá</span><span class="r-mov">Contactanos</span></a>
+
+  <div class="titulo" aria-hidden="true"><span class="titulo__raya"></span><span class="titulo__txt"></span><span class="titulo__raya"></span></div>
+  <h1 style="position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)">Benvenuti a Napulè</h1>
+
+  <div class="escena" aria-hidden="true">
+    <picture><source media="(max-width:760px)" srcset="assets/escena-vertical.webp"><img src="assets/escena.webp" alt="" fetchpriority="high"></picture>
+  </div>
+
+  <div class="logo">
+    <figure class="angelo angelo--izq" aria-hidden="true"><img src="assets/angelo.jpg" alt=""></figure>
+    <figure class="angelo angelo--der" aria-hidden="true"><img src="assets/angelo.jpg" alt=""></figure>
+    <img src="assets/logo.webp" alt="Napulè">
+  </div>
+
+  <p class="lema"><span class="lema__letra" aria-hidden="true"></span><span style="position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)">Vivi la experiencia Napulè</span></p>
+  <div class="meta esq esq--izq"><b>Terry 300</b> — Caballito<br>Martes a domingo · 12 a 24 hs</div>
+  <div class="meta esq esq--der">Vera pizza napoletana<br><b>Associazione Pizzaiuoli Napoletani</b></div>
+</section>
+
+<!-- ============ SEGUNDA PANTALLA: LA PIZZA EN LA COSTA AMALFITANA (se arma sola al llegar) ============ -->
+<link href="https://fonts.googleapis.com/css2?family=Instrument+Serif&family=Yesteryear&family=Jost:wght@400;500&display=swap" rel="stylesheet">
+<style>
+.pizza{--limon:#f6e34f;--rojo:#d42a37;--verde:#2bae5c;--bianco:#f8f3e8;--crema2:#fbf4e4;
+  position:relative;z-index:4;height:100svh;min-height:560px;overflow:hidden;isolation:isolate;background:#000;--banda:clamp(96px,14svh,128px)}
+.pizza__escena{position:absolute;left:0;right:0;top:0;bottom:var(--banda);overflow:hidden;background:#120c08}
+.pizza__camara{position:absolute;inset:0;transform-origin:0 0;will-change:transform}
+.pizza__fondo{position:absolute;inset:0;z-index:0}
+.pizza__fondo img{width:100%;height:100%;object-fit:cover;object-position:var(--fpos,50% 78%);display:block}
+/* sombreado tipo "Grano/Soussa": todo cae en sombra menos la tabla */
+.pizza__foco{position:absolute;inset:-10%;z-index:1;pointer-events:none;
+  background:radial-gradient(ellipse calc(var(--pw)*1.05) calc(var(--pw)*.62) at calc(var(--px) + 10%) calc(var(--py) + 10% - var(--ph)*.15),rgba(10,6,4,0) 0%,rgba(10,6,4,.12) 45%,rgba(10,6,4,.5) 78%,rgba(10,6,4,.72) 100%)}
+.pizza__tinte{position:absolute;inset:0;z-index:2;pointer-events:none;
+  background:linear-gradient(90deg,rgba(12,8,6,.62),rgba(12,8,6,.3) 30%,rgba(12,8,6,0) 52%)}
+.pizza__grano{position:absolute;inset:-50%;z-index:9;pointer-events:none;opacity:.16;mix-blend-mode:overlay;
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");animation:grano 1s steps(4) infinite}
+@keyframes grano{0%{transform:translate(0,0)}25%{transform:translate(-4%,3%)}50%{transform:translate(3%,-2%)}75%{transform:translate(-2%,-4%)}}
+.pizza__velo{position:absolute;inset:0;z-index:10;pointer-events:none;opacity:min(1,calc((1 - var(--entra,1))*2.3));
+  background:linear-gradient(180deg,#000 0%,rgba(0,0,0,.95) 10%,rgba(0,0,0,.75) 26%,rgba(0,0,0,.45) 46%,rgba(0,0,0,.18) 66%,rgba(0,0,0,0) 88%)}
+
+/* pie: difuminado a negro y barra de marcas con las que trabaja Napulè */
+.pizza__piso{position:absolute;left:0;right:0;bottom:var(--banda);height:min(16%,120px);z-index:8;pointer-events:none;
+  background:linear-gradient(180deg,rgba(0,0,0,0),rgba(0,0,0,.6) 60%,#000)}
+.pizza__banda{position:absolute;left:0;right:0;bottom:0;height:var(--banda);z-index:8;background:#000;pointer-events:none}
+.pizza__banda::before{content:"";position:absolute;left:50%;top:0;translate:-50% 0;width:min(560px,70%);height:1px;background:linear-gradient(90deg,transparent,rgba(200,162,90,.55),transparent)}
+.pizza__marcas{position:absolute;left:0;right:0;bottom:0;height:var(--banda);display:flex;align-items:center;z-index:8;overflow:hidden;
+  -webkit-mask-image:linear-gradient(90deg,transparent,#000 9%,#000 91%,transparent);mask-image:linear-gradient(90deg,transparent,#000 9%,#000 91%,transparent)}
+.pizza__marcas-pista{display:flex;align-items:center;width:max-content;animation:marcas 46s linear infinite}
+.pizza__marcas img{--h:54px;height:calc(var(--h)*var(--k,1));width:auto;margin:0 clamp(26px,3.2vw,52px);flex:none;opacity:.92}
+.pizza__marcas .m-armatore{--h:18px}.pizza__marcas .m-soresina{--h:34px}.pizza__marcas .m-grimaldi{--h:42px}
+.pizza__marcas .m-apn{--h:62px}.pizza__marcas .m-grana{--h:62px}.pizza__marcas .m-dop{--h:56px}.pizza__marcas .m-gragnano{--h:62px}
+@keyframes marcas{to{transform:translateX(-50%)}}
+@media (prefers-reduced-motion:reduce){.pizza__marcas-pista{animation-duration:160s}}
+
+.pizza__texto{position:absolute;z-index:8;left:clamp(24px,7vw,120px);top:40%;translate:0 -50%;max-width:min(470px,34vw);color:var(--crema2)}
+.pizza__kicker{font-family:"Jost",var(--sans);font-weight:500;font-size:11px;letter-spacing:.34em;text-transform:uppercase;color:var(--crema2);text-shadow:0 1px 10px rgba(0,0,0,.45)}
+.pizza__kicker::before{content:"";display:inline-block;vertical-align:middle;width:36px;height:3px;margin:-2px 14px 0 0;border-radius:2px;
+  background:linear-gradient(90deg,var(--verde) 0 33.3%,var(--bianco) 33.3% 66.6%,var(--rojo) 66.6%)}
+.pizza__titulo{margin:.25em 0 .1em;font-weight:400;line-height:.86;text-shadow:0 2px 22px rgba(0,0,0,.35)}
+.pizza__titulo .t1{display:block;font-family:"Instrument Serif",var(--serif);font-size:clamp(70px,8.2vw,138px);letter-spacing:.005em;text-transform:uppercase;color:var(--bianco)}
+.pizza__titulo .t2{display:block;margin:-.06em 0 0 .35em;font-family:"Yesteryear",cursive;font-size:clamp(44px,4.6vw,78px);line-height:1;color:var(--rojo);rotate:-5deg;transform-origin:0 50%;text-shadow:0 2px 0 rgba(255,244,228,.3)}
+.pizza__bajada{margin-top:1.1em;font-family:"Jost",var(--sans);font-size:15px;line-height:1.6;max-width:33ch;color:var(--crema2);text-shadow:0 1px 12px rgba(0,0,0,.6)}
+.pizza__bajada b{font-weight:500}
+.pizza__bajada .c-rojo{color:#ff5a64;font-weight:500}.pizza__bajada .c-bianco{color:#fff;font-weight:500}.pizza__bajada .c-verde{color:#5fd68a;font-weight:500}
+.pizza__menu{display:inline-flex;align-items:center;gap:.8em;margin-top:1.6em;padding:.95em 1.6em .95em 1.7em;position:relative;
+  font-family:"Jost",var(--sans);font-weight:500;font-size:12px;letter-spacing:.3em;text-transform:uppercase;text-decoration:none;color:var(--bianco);
+  background:var(--rojo);border-radius:99px;box-shadow:0 10px 30px -10px rgba(212,42,55,.7);transition:background .35s,transform .35s,box-shadow .35s}
+.pizza__menu::after{content:"";position:absolute;left:1.7em;right:1.6em;bottom:.55em;height:2px;border-radius:2px;opacity:.9;
+  background:linear-gradient(90deg,var(--verde) 0 33.3%,var(--bianco) 0 66.6%,#ff5a64 0)}
+.pizza__menu svg{width:16px;height:16px;flex:none;transition:transform .35s}
+.pizza__menu:hover{background:#e3323f;transform:translateY(-2px);box-shadow:0 16px 36px -12px rgba(212,42,55,.85)}
+.pizza__menu:hover svg{transform:translateX(4px)}
+.pizza__menu:focus-visible{outline:2px solid var(--bianco);outline-offset:4px}
+.pizza__firma{display:block;margin-top:.5em;font-family:"Yesteryear",cursive;font-size:clamp(34px,3vw,50px);color:var(--verde);rotate:-4deg;transform-origin:0 50%;
+  clip-path:inset(0 100% 0 0);text-shadow:0 2px 0 rgba(255,244,228,.3)}
+.pizza__firma.ok{transition:clip-path 1.5s cubic-bezier(.45,.05,.25,1);clip-path:inset(-20% -10% -20% -5%)}
+
+.pizza__paso{position:absolute;z-index:8;left:var(--px);top:calc(var(--py) - var(--ph)*.62 - 34px);translate:-50% 0;white-space:nowrap;
+  font-family:"Jost",var(--sans);font-weight:500;font-size:11px;letter-spacing:.3em;text-transform:uppercase;color:var(--crema2);
+  padding:.55em 1.1em;background:rgba(12,8,6,.5);-webkit-backdrop-filter:blur(4px);backdrop-filter:blur(4px);border-radius:99px;opacity:0;transition:opacity .35s}
+
+.pz{position:absolute;z-index:4;rotate:3.6deg;left:calc(var(--px) - var(--pw)/2);top:calc(var(--py) - var(--ph)/2);width:var(--pw);height:var(--ph);pointer-events:none}
+.pz__sombra{position:absolute;inset:0;opacity:0;pointer-events:none}
+/* proyectada: la luz entra desde arriba a la izquierda */
+.pz__sombra::before{content:"";position:absolute;left:3%;right:-9%;top:14%;bottom:-22%;border-radius:50%;
+  background:radial-gradient(closest-side,rgba(10,4,0,.85) 72%,rgba(10,4,0,.45) 86%,rgba(10,4,0,0));filter:blur(10px)}
+/* de contacto: oscura, pegada al borde de abajo */
+.pz__sombra::after{content:"";position:absolute;left:-1.5%;right:-2.5%;top:4%;bottom:-5%;border-radius:50%;
+  background:radial-gradient(closest-side,rgba(5,2,0,1) 88%,rgba(5,2,0,.6) 94%,rgba(5,2,0,0));filter:blur(2px)}
+.pz__cuerpo{position:absolute;inset:0;transform-origin:50% 60%;will-change:transform}
+.pz__cuerpo img{position:absolute;inset:0;width:100%;height:100%;opacity:0;filter:saturate(.95) sepia(.06) contrast(1.02) brightness(1.02)}
+.pz__cuerpo .e-salsa{opacity:1;
+  -webkit-mask:radial-gradient(ellipse 50% 50% at 50% 50%,#000 calc(var(--r,0)*1% - 6%),transparent calc(var(--r,0)*1%));
+          mask:radial-gradient(ellipse 50% 50% at 50% 50%,#000 calc(var(--r,0)*1% - 6%),transparent calc(var(--r,0)*1%))}
+.cae{position:absolute;left:0;top:0;z-index:5;pointer-events:none;opacity:0;will-change:transform,opacity;filter:saturate(.95) sepia(.06) contrast(1.02) brightness(1.02)}
+.pizza__humo,.pizza__sal{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+.pizza__sal{z-index:6}
+.pizza__humo{z-index:7}
+.pizza .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+
+@media (max-width:760px){
+  .pizza__marcas img{--k:.74;margin:0 20px}
+  .pizza{--banda:clamp(84px,11svh,104px)}
+  .pizza__piso{height:min(12%,90px)}
+  .pizza__menu{position:absolute;z-index:9;left:50%;translate:-50% 0;margin:0;bottom:calc(var(--banda) + 22px);white-space:nowrap}
+  .pizza__menu:hover{transform:translateY(-2px)}
+  .pizza__foco{opacity:.6}
+  .pizza__tinte{background:linear-gradient(180deg,rgba(12,8,6,.6),rgba(12,8,6,.25) 34%,rgba(12,8,6,0) 52%)}
+  .pizza__texto{position:static;max-width:none;translate:none}
+  .pizza__kicker,.pizza__titulo{position:absolute;left:22px;right:22px;text-align:center;z-index:8}
+  .pizza__kicker{top:clamp(64px,9svh,90px)}
+  .pizza__titulo{top:calc(clamp(64px,9svh,90px) + 18px)}
+  .pizza__titulo .t1{font-size:clamp(60px,18vw,82px)}
+  .pizza__titulo .t2{font-size:clamp(38px,11vw,52px);margin:-.05em 0 0;rotate:-4deg;transform-origin:50% 50%}
+  .pizza__bajada{display:none}
+  .pizza__firma{position:absolute;z-index:8;left:0;right:0;margin:0;text-align:center;transform-origin:50% 50%;top:var(--fy)}
+}
+</style>
+
+<div class="costura" aria-hidden="true"></div>
+<section class="pizza" id="pizza" aria-label="La vera pizza napoletana">
+  <div class="pizza__escena">
+  <div class="pizza__camara">
+    <picture class="pizza__fondo" aria-hidden="true">
+      <source media="(max-width:760px)" srcset="assets/pizza/mesa-v.webp">
+      
+      <img src="assets/pizza/mesa.webp" alt="" decoding="async">
+    </picture>
+    <div class="pizza__foco" aria-hidden="true"></div>
+    <div class="pz" aria-hidden="true">
+      <div class="pz__sombra"></div>
+      <div class="pz__cuerpo">
+        <img class="e-masa" src="assets/pizza/e-masa.webp" alt="">
+        <img class="e-salsa" src="assets/pizza/e-salsa.webp" alt="">
+        <img class="e-mozza" src="assets/pizza/e-mozza.webp" alt="">
+        <img class="e-final" src="assets/pizza/e-final.webp" alt="">
+        <img class="e-borde" src="assets/pizza/e-borde.webp" alt="">
+      </div>
+    </div>
+    <img class="cae cae--salsa" src="assets/pizza/salsa-cucharada.webp" alt="" aria-hidden="true">
+    <img class="cae cae--mozza" src="assets/pizza/mozzarella.webp" alt="" aria-hidden="true">
+    <img class="cae cae--alba" src="assets/pizza/albahaca-hojas.webp" alt="" aria-hidden="true">
+    <canvas class="pizza__sal" aria-hidden="true"></canvas>
+    <canvas class="pizza__humo" aria-hidden="true"></canvas>
+  </div>
+  <div class="pizza__tinte"></div>
+  </div>
+
+  <div class="pizza__texto">
+    <div class="pizza__kicker">Vera pizza napoletana</div>
+    <h2 class="pizza__titulo"><span class="t1">La pizza,</span><span class="t2">como en Nápoles</span></h2>
+    <p class="pizza__bajada">Masa de <b>larga leudado</b>, <span class="c-rojo">salsa de tomates</span>, <span class="c-bianco">fior di latte</span> y <span class="c-verde">albahaca</span>. Miembros de la <b>Associazione Pizzaiuoli Napoletani</b>.</p>
+    <a class="pizza__menu" id="menu" href="https://napule.com.ar/menu/NAPULE_MENU.pdf" target="_blank" rel="noopener">Ver menú <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M2 8h11M9 4l4 4-4 4"/></svg><span class="sr"> (PDF, se abre en otra pestaña)</span></a>
+    <span class="pizza__firma" aria-hidden="true">Buon appetito!</span>
+  </div>
+  <div class="pizza__piso" aria-hidden="true"></div>
+  <div class="pizza__banda" aria-hidden="true"></div>
+  <div class="pizza__marcas" role="region" aria-label="Marcas con las que trabajamos"><div class="pizza__marcas-pista"><img class="m-lavalle" src="assets/marcas/m-lavalle.png" alt="La Valle" loading="lazy" decoding="async"><img class="m-armatore" src="assets/marcas/m-armatore.png" alt="Armatore" loading="lazy" decoding="async"><img class="m-carbone" src="assets/marcas/m-carbone.png" alt="Carbone" loading="lazy" decoding="async"><img class="m-pizzuti" src="assets/marcas/m-pizzuti.png" alt="Molini Pizzuti" loading="lazy" decoding="async"><img class="m-gragnano" src="assets/marcas/m-gragnano.png" alt="Antiche Tradizioni di Gragnano" loading="lazy" decoding="async"><img class="m-reggia" src="assets/marcas/m-reggia.png" alt="Pasta Reggia" loading="lazy" decoding="async"><img class="m-grimaldi" src="assets/marcas/m-grimaldi.png" alt="Grimaldi Forni Napoli" loading="lazy" decoding="async"><img class="m-apn" src="assets/marcas/m-apn.png" alt="Associazione Pizzaiuoli Napoletani" loading="lazy" decoding="async"><img class="m-grana" src="assets/marcas/m-grana.png" alt="Grana Padano" loading="lazy" decoding="async"><img class="m-dop" src="assets/marcas/m-dop.png" alt="Denominazione d’Origine Protetta" loading="lazy" decoding="async"><img class="m-soresina" src="assets/marcas/m-soresina.png" alt="Latteria Soresina" loading="lazy" decoding="async"><span aria-hidden="true" style="display:contents"><img class="m-lavalle" src="assets/marcas/m-lavalle.png" alt="" loading="lazy" decoding="async"><img class="m-armatore" src="assets/marcas/m-armatore.png" alt="" loading="lazy" decoding="async"><img class="m-carbone" src="assets/marcas/m-carbone.png" alt="" loading="lazy" decoding="async"><img class="m-pizzuti" src="assets/marcas/m-pizzuti.png" alt="" loading="lazy" decoding="async"><img class="m-gragnano" src="assets/marcas/m-gragnano.png" alt="" loading="lazy" decoding="async"><img class="m-reggia" src="assets/marcas/m-reggia.png" alt="" loading="lazy" decoding="async"><img class="m-grimaldi" src="assets/marcas/m-grimaldi.png" alt="" loading="lazy" decoding="async"><img class="m-apn" src="assets/marcas/m-apn.png" alt="" loading="lazy" decoding="async"><img class="m-grana" src="assets/marcas/m-grana.png" alt="" loading="lazy" decoding="async"><img class="m-dop" src="assets/marcas/m-dop.png" alt="" loading="lazy" decoding="async"><img class="m-soresina" src="assets/marcas/m-soresina.png" alt="" loading="lazy" decoding="async"></span></div></div>
+  <div class="pizza__grano" aria-hidden="true"></div>
+  <div class="pizza__velo" aria-hidden="true"></div>
+</section>
+
+<script>
+/* La pizza se arma sola cuando la pantalla entra en vista, sobre una tabla de madera.
+   Cuatro estados de la MISMA foto (masa → salsa → mozzarella → albahaca), mismo encuadre (ChatGPT):
+   cada ingrediente cae y al tocar aparece el estado siguiente. La salsa cae como un cucharón y salpica.
+   Al terminar, la "cámara" se acerca a la pizza y se ve más de arriba. */
+(function(){
+  const sec=document.querySelector('.pizza');if(!sec)return;
+  const $=s=>sec.querySelector(s);
+  const escena=$(".pizza__escena");
+  const camara=$('.pizza__camara'),cuerpo=$('.pz__cuerpo'),sombra=$('.pz__sombra'),firma=$('.pizza__firma');
+  const E={masa:$('.e-masa'),salsa:$('.e-salsa'),mozza:$('.e-mozza'),final:$('.e-final'),borde:$('.e-borde')};
+  const caeS=$('.cae--salsa'),caeM=$('.cae--mozza'),caeA=$('.cae--alba');
+  const cvS=$('.pizza__sal'),cs=cvS.getContext('2d'),cvH=$('.pizza__humo');
+  const quieto=matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const cl=(v,a=0,b=1)=>Math.min(b,Math.max(a,v)),ss=(v,a,b)=>{const t=cl((v-a)/(b-a));return t*t*(3-2*t)},
+        ein=t=>t*t*t, eout=t=>1-Math.pow(1-t,3), eio=t=>t<.5?4*t*t*t:1-Math.pow(-2*t+2,3)/2, lerp=(a,b,t)=>a+(b-a)*t;
+  const PERS=.72;                               // aplana la foto para que siga la perspectiva de la tabla
+  const AR=1200/720;
+  // ---- dónde está la tabla en cada foto de fondo (fracciones de la imagen) ----
+  const FONDO={
+    h:{w:1536,h:1024,ox:.5,oy:1,cx:.5436,cy:.745,pw:.42},
+    v:{w:1024,h:1536,ox:.5,oy:1,cx:.5,cy:.7676,pw:.5}
+  };
+  // ---- línea de tiempo (segundos desde que la pantalla entra) ----
+  const T={masa:[.1,.6],cuchara:[.75,1.05],salsa:[1.02,1.7],mozza:[1.75,2.25],alba:[2.4,2.85],zoom:[3.0,4.4],firma:3.8,humo:[2.9,5.5]};
+  
+  let W=0,H=0,dpr=1,movil=false,P={x:0,y:0,w:0,h:0},Z={x:0,y:0,s:1};
+  function medir(){
+    W=escena.clientWidth;H=escena.clientHeight;movil=W<=760;dpr=Math.min(2,devicePixelRatio||1);
+    const f=movil?FONDO.v:FONDO.h;
+    sec.style.setProperty('--fpos',`${f.ox*100}% ${f.oy*100}%`);
+    const s=Math.max(W/f.w,H/f.h),rw=f.w*s,rh=f.h*s,x0=(W-rw)*f.ox,y0=(H-rh)*f.oy;
+    const pw=Math.min(f.pw*rw,movil?W*.92:W*.5), ph=pw/AR*PERS;
+    const px=x0+f.cx*rw, py=y0+f.cy*rh-ph*.005;   // un poco hacia el fondo: en perspectiva el margen de adelante se ve más grande
+    P={x:px,y:py,w:pw,h:ph};
+    // destino del zoom final
+    Z=movil?{x:W/2,y:Math.min(py,H*.68),s:1.08}:{x:Math.max(px,W*.58),y:H*.58,s:1.2};
+    const st=sec.style;st.setProperty('--px',px+'px');st.setProperty('--py',py+'px');st.setProperty('--pw',pw+'px');st.setProperty('--ph',ph+'px');
+    st.setProperty('--fy',(Z.y-ph*Z.s*.5-70)+'px');
+    caeS.style.width=pw*.28+"px";caeM.style.width=pw*.8+'px';caeA.style.width=pw+"px";
+    for(const c of [cvS,cvH]){c.width=Math.round(W*dpr);c.height=Math.round(H*dpr)}
+    if(gl)gl.viewport(0,0,cvH.width,cvH.height);
+  }
+
+  // ---------- humo WebGL ----------
+  const gl=cvH.getContext('webgl',{premultipliedAlpha:true,alpha:true,antialias:false});
+  let prog,uT,uP,uA;
+  if(gl){
+    const vs='attribute vec2 p;void main(){gl_Position=vec4(p,0.,1.);}';
+    const fs=`precision highp float;uniform float t;uniform vec3 P;uniform float A;
+    float h(vec2 p){return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453);}
+    float n(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(h(i),h(i+vec2(1,0)),f.x),mix(h(i+vec2(0,1)),h(i+1.),f.x),f.y);}
+    float fbm(vec2 p){float v=0.,a=.5;for(int i=0;i<6;i++){v+=a*n(p);p=p*2.03+vec2(1.7,9.2);a*=.5;}return v;}
+    float rid(vec2 p){float v=0.,a=.55;for(int i=0;i<5;i++){float k=1.-abs(n(p)*2.-1.);v+=a*k*k;p=p*2.07+vec2(3.1,1.7);a*=.5;}return v;}
+    void main(){
+      vec2 u=(gl_FragCoord.xy-P.xy)/P.z; float up=u.y;
+      if(up<-.15||up>1.3||abs(u.x)>.9){gl_FragColor=vec4(0.);return;}
+      vec2 q=vec2(u.x*2.4,up*1.7-t*.16);
+      vec2 w=vec2(fbm(q*1.2+vec2(0.,-t*.05)),fbm(q*1.2+vec2(4.7,2.1)+t*.04));
+      float hilo=rid(q*vec2(1.5,.9)+(w-.5)*vec2(2.6,1.4));
+      float velo=fbm(q*1.05+w*1.6);
+      float dens=pow(hilo,2.)*2.4+smoothstep(.45,.85,velo)*.45;
+      float uy=max(up,0.);
+      float ancho=.24+uy*.28, eje=(w.x-.5)*.35*uy+sin(uy*2.6+t*.5)*.05*uy;
+      float dx=(u.x-eje)/ancho, hx=exp(-dx*dx*2.2);
+      float vy=smoothstep(-.12,.08,up)*(1.-smoothstep(.2,1.1,up));
+      float s=clamp(dens*hx*vy*A,0.,1.)*.62;
+      gl_FragColor=vec4(vec3(1.,.985,.96)*s,s);
+    }`;
+    const sh=(t,src)=>{const o=gl.createShader(t);gl.shaderSource(o,src);gl.compileShader(o);return o};
+    prog=gl.createProgram();gl.attachShader(prog,sh(gl.VERTEX_SHADER,vs));gl.attachShader(prog,sh(gl.FRAGMENT_SHADER,fs));gl.linkProgram(prog);
+    if(!gl.getProgramParameter(prog,gl.LINK_STATUS))prog=null;
+    else{gl.useProgram(prog);const b=gl.createBuffer();gl.bindBuffer(gl.ARRAY_BUFFER,b);gl.bufferData(gl.ARRAY_BUFFER,new Float32Array([-1,-1,3,-1,-1,3]),gl.STATIC_DRAW);
+      const loc=gl.getAttribLocation(prog,'p');gl.enableVertexAttribArray(loc);gl.vertexAttribPointer(loc,2,gl.FLOAT,false,0,0);
+      uT=gl.getUniformLocation(prog,'t');uP=gl.getUniformLocation(prog,'P');uA=gl.getUniformLocation(prog,'A')}
+  }
+  medir();addEventListener('resize',medir);
+
+  // ---------- salpicado de salsa (sprites de ChatGPT: gotas con pulpa, manchas y corona) ----------
+  const SPR=new Image();SPR.src="assets/pizza/salsa-gotas.webp";
+  // recortes en la hoja (768×480). ang = hacia dónde apunta la cabeza de la gota
+  const GOT=[{r:[16,12,195,144],ang:2.55},{r:[396,7,149,151],ang:2.32},{r:[555,36,198,116],ang:2.67}];
+  const MAN=[[20,195,189,123],[267,191,215,127],[525,196,217,112]], COR=[94,344,244,132];
+  let gotas=[],salpico=false,corona=null;
+  function salpicar(){
+    const cx=P.x,cy=P.y-P.h*.06;
+    corona={x:cx,y:cy,t:0};
+    for(let i=0;i<10;i++){const a=Math.random()*6.283,v=(.45+Math.random()*.8)*P.w*.009;
+      gotas.push({x:cx+Math.cos(a)*P.w*.05,y:cy+Math.sin(a)*P.h*.05,z:P.w*.02,vx:Math.cos(a)*v,vy:Math.sin(a)*v*.45,vz:(1+Math.random()*1.4)*P.w*.005,
+        g:GOT[i%3],m:MAN[i%3],w:P.w*(.075+Math.random()*.055),flip:Math.random()<.5,rot:(Math.random()-.5)*.8,suelo:false})}
+  }
+  function spr(r,x,y,w,ang,sy,a,flip){
+    const h=w*r[3]/r[2];cs.save();cs.globalAlpha=a;cs.translate(x,y);cs.rotate(ang);cs.scale(flip?-1:1,sy);
+    cs.drawImage(SPR,r[0],r[1],r[2],r[3],-w/2,-h/2,w,h);cs.restore();
+  }
+  // en tiempo real (k = cuadros de 60 fps transcurridos), así no se quedan flotando si el navegador baja los fps
+  function dibujarGotas(dt){
+    if(!SPR.complete)return;
+    dt*=window.__vel||1;   // depuración: cámara lenta
+    const g=P.w*.0009*1.6, k=Math.min(4,dt*60);
+    if(corona){corona.t+=dt;const c=corona.t,e=Math.min(1,c/.14),a=1-ss(c,.22,.5);
+      if(a>0){const w=P.w*.27*(.55+.45*e);spr(COR,corona.x,corona.y-w*.12*e,w,0,.5+.5*e,a,false)}else corona=null}
+    for(const d of gotas){
+      if(!d.suelo){d.x+=d.vx*k;d.y+=d.vy*k;d.z+=d.vz*k;d.vz-=g*k;if(d.z<=0){d.z=0;d.suelo=true;d.t=0}}
+      else d.t+=dt;
+      const a=d.suelo?Math.max(0,1-d.t/.5):Math.min(1,(d.t0=(d.t0||0)+dt)/.05);if(a<=0)continue;
+      if(d.suelo)spr(d.m,d.x,d.y,d.w*.6,d.rot,PERS*.75,a,d.flip);
+      else{const vy=d.vy-d.vz,ang=Math.atan2(vy,d.vx);spr(d.g.r,d.x,d.y-d.z,d.w,ang-d.g.ang,1,a,false)}
+    }
+  }
+
+
+  // ---------- reloj: arranca al entrar en vista ----------
+  let t0=null;
+  function reiniciar(){t0=null;gotas=[];corona=null;salpico=false;firma.classList.remove('ok')}
+  new IntersectionObserver(es=>{for(const e of es){
+    if(e.intersectionRatio>=.85&&t0===null)t0=performance.now()-(quieto?60000:0);
+    if(!e.isIntersecting&&e.boundingClientRect.top>0)reiniciar();
+  }},{threshold:[0,.85]}).observe(sec);
+
+  // ingrediente que cae desde arriba con gravedad; al tocar se acopla: el recorte se funde en el estado siguiente
+  function caer(img,tr,estado,anchoRel,t,destY,giro,sy){
+    const k=cl((t-tr[0])/(tr[1]-tr[0])),e=k*k;
+    const w=P.w*anchoRel,h=w*((img.naturalHeight/img.naturalWidth)||.33);
+    const y=lerp(-h*1.2,P.y-P.h*destY,e)-h/2,x=P.x-w/2;
+    img.style.transform=`translate(${x}px,${y}px) rotate(${(1-e)*giro+3.6}deg) scale(1,${lerp(sy||1,PERS,e)})`;
+    img.style.opacity=t<tr[0]?0:(k<1?ss(k,0,.12)*(1-ss(k,.9,1)*.5):1-ss(t,tr[1],tr[1]+.12));
+    if(estado)estado.style.opacity=ss(t,tr[1]-.04,tr[1]+.1);
+  }
+  let ultimo=0;
+  function cuadro(now){
+    const t=window.__pizzaT!=null?window.__pizzaT:(t0===null?-1:(now-t0)/1000), reloj=now/1000, dt=ultimo?Math.min(.1,(now-ultimo)/1000):0;ultimo=now;
+    // la cámara se acerca al final
+    const z=eio(cl((t-T.zoom[0])/(T.zoom[1]-T.zoom[0])));
+    const S=lerp(1,Z.s,z), cx=lerp(P.x,Z.x,z), cy=lerp(P.y,Z.y,z);
+    const tx=cl(cx-S*P.x,W-S*W,0),ty=cl(cy-S*P.y,H-S*H,0);
+    camara.style.transform=z>0?`translate(${tx}px,${ty}px) scale(${S})`:'';
+    // masa: cae sobre la tabla y se aplasta apenas al tocar
+    const km=cl((t-T.masa[0])/(T.masa[1]-T.masa[0])), caida=km<1?(1-km*km)*-(P.y+P.h):0;
+    const golpe=km>=1?Math.exp(-(t-T.masa[1])*14)*Math.sin((t-T.masa[1])*30)*.025:0;
+    cuerpo.style.transform=`translateY(${caida}px) scale(${1+golpe*.5},${1-golpe})`;
+    const vm=t<0?0:ss(t,T.masa[0],T.masa[0]+.1);
+    E.masa.style.opacity=vm;E.borde.style.opacity=vm;
+    sombra.style.opacity=ss(t,T.masa[1]-.15,T.masa[1]+.05);
+    // salsa: un cucharón cae de cerca, salpica apenas y se extiende en espiral
+    caer(caeS,T.cuchara,null,.28,t,.06,0,1.15);
+    if(!quieto&&!salpico&&t>=T.cuchara[1]){salpico=true;salpicar()}
+    E.salsa.style.setProperty('--r',(eout(cl((t-T.salsa[0])/(T.salsa[1]-T.salsa[0])))*112).toFixed(2));
+    // mozzarella y albahaca
+    caer(caeM,T.mozza,E.mozza,.8,t,.1,5);
+    caer(caeA,T.alba,E.final,1,t,0,-6);
+    if(t>=T.firma&&!firma.classList.contains('ok'))firma.classList.add('ok');
+    // gotas
+    cs.setTransform(dpr,0,0,dpr,0,0);cs.clearRect(0,0,W,H);
+    if(t>T.cuchara[1]+1.1){gotas.length=0;corona=null}   // seguro: el salpicado nunca dura más que el paso de la salsa
+    if(gotas.length||corona)dibujarGotas(dt);
+    // humo
+    if(gl&&prog){
+      const A=quieto?.8:ss(t,T.humo[0],T.humo[1])*(.9+.1*Math.sin(reloj*.7));
+      gl.clearColor(0,0,0,0);gl.clear(gl.COLOR_BUFFER_BIT);
+      if(A>.001){gl.uniform1f(uT,reloj%1000);gl.uniform3f(uP,P.x*dpr,(H-(P.y-P.h*.1))*dpr,P.w*.9*dpr);gl.uniform1f(uA,A);gl.drawArrays(gl.TRIANGLES,0,3)}
+    }
+    requestAnimationFrame(cuadro);
+  }
+  requestAnimationFrame(cuadro);
+})();
+</script>
+
+<!-- ============ TERCERA PANTALLA: QUIÉNES SOMOS · LA LEYENDA DE BACCO (scroll: el busto gira y se acerca) ============ -->
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;1,400;1,800&family=Cormorant+Garamond:ital,wght@0,400;0,500;1,400&family=Cormorant+SC:wght@500&display=swap" rel="stylesheet">
+<style>
+.bacco{--pf:"Playfair Display",Georgia,serif;--cg:"Cormorant Garamond",Georgia,serif;--sc:"Cormorant SC",Georgia,serif;
+  --marfil:#efe6d2;--marfil2:rgba(239,230,210,.7);--pompeya:#b8432f;--oliva:#8a9a5b;
+  position:relative;z-index:4;height:340svh;background:#000;color:var(--marfil)}
+.bacco__fijo{position:sticky;top:0;height:100svh;min-height:560px;overflow:hidden;isolation:isolate}
+/* la puerta: ambiente de fondo, no ocupa todo */
+.bacco__puerta{position:absolute;left:50%;top:50%;width:min(1180px,86vw);aspect-ratio:3/2;translate:-50% -50%;z-index:0;pointer-events:none;
+  will-change:transform,opacity;transform:translateZ(0);}
+.bacco__puerta img{width:100%;height:100%;object-fit:cover;display:block}
+.bacco__lienzo{position:absolute;left:0;top:0;z-index:2;pointer-events:none;will-change:transform}
+.bacco__velo{display:none;position:absolute;inset:0;z-index:3;pointer-events:none;background:linear-gradient(0deg,#000 0%,rgba(0,0,0,.85) 9%,rgba(0,0,0,0) 30%)}
+
+.bacco__txt{position:absolute;z-index:4;pointer-events:none}
+.bacco__txt>*{opacity:0;translate:0 24px;transition:opacity 1s cubic-bezier(.2,.7,.2,1),translate 1.1s cubic-bezier(.2,.7,.2,1)}
+.bacco__txt.ver>*{opacity:1;translate:0 0}
+.bacco__txt.ver>*:nth-child(2){transition-delay:.08s}.bacco__txt.ver>*:nth-child(3){transition-delay:.16s}.bacco__txt.ver>*:nth-child(4){transition-delay:.24s}.bacco__txt.ver>*:nth-child(5){transition-delay:.32s}.bacco__txt.ver>*:nth-child(6){transition-delay:.4s}.bacco__txt.ver>*:nth-child(7){transition-delay:.48s}
+.bacco__kicker{font-family:var(--sc);font-weight:500;font-size:15px;letter-spacing:.32em;color:var(--marfil2)}
+.bacco__kicker b{font-weight:500;color:var(--pompeya)}
+.bacco i{font-style:italic}
+
+/* profundidad: sombra suave y planos de color, sin filtros (no frenan la animación) */
+.tx{color:var(--marfil);text-shadow:0 2px 18px rgba(0,0,0,.55)}
+.tx i{color:#f6efe0}
+.q,.tx .q{font-family:var(--pf);font-style:normal;color:var(--pompeya)}
+.par{font-family:var(--cg);font-style:italic;color:var(--marfil2)}
+
+/* I · el mito (mientras el busto gira hacia su perfil) */
+.bacco__t1{left:clamp(24px,7.5vw,130px);top:50%;translate:0 -50%;width:min(600px,44vw)}
+.bacco__t1 .bacco__kicker{margin-bottom:.9em}
+.bacco__t1 h2{font-family:var(--pf);font-weight:400;line-height:.9;letter-spacing:-.02em}
+.bacco__t1 h2 .pre{display:block;font-style:italic;font-size:clamp(20px,1.8vw,28px);letter-spacing:.01em;margin:0 0 .05em .2em;-webkit-text-fill-color:currentColor;color:var(--marfil2);background:none}
+.bacco__t1 h2 .nom{font-size:clamp(76px,8.6vw,140px)}
+.bacco__t1 h2 .q{font-size:clamp(46px,5.2vw,86px);vertical-align:.5em}
+.bacco__t1 h2 .q:first-child{margin-left:-.42em}
+.bacco__versos{margin-top:.55em}
+.bacco__verso{display:block;font-family:var(--pf);font-weight:400;font-size:clamp(28px,2.7vw,44px);line-height:1.1;letter-spacing:-.01em}
+.bacco__verso:nth-child(2){padding-left:1.4em}
+.bacco__verso i{font-weight:800}
+.bacco__nota{max-width:33ch;margin:1.3em 0 0 1.9em;font-family:var(--cg);font-size:clamp(16px,1.2vw,19px);line-height:1.45;color:var(--marfil2)}
+.bacco__nota::before{content:"";display:block;width:34px;height:1px;background:var(--oliva);margin-bottom:.8em}
+.bacco__nota i{color:var(--marfil)}
+
+/* II · el brindis (primer plano) */
+.bacco__t2{left:clamp(24px,7.5vw,130px);top:50%;translate:0 -50%;width:min(620px,46vw)}
+.bacco__t2 h3{margin-top:.35em;font-family:var(--pf);font-weight:400;font-size:clamp(70px,8.4vw,140px);line-height:.92;letter-spacing:-.025em}
+.bacco__t2 h3 i{font-weight:800}
+.bacco__t2 h3 .q{font-size:.7em;vertical-align:.3em}
+.bacco__t2 h3 .q:first-child{margin-left:-.4em}
+.bacco__t2 .par{display:block;margin-top:.1em;font-size:clamp(20px,1.6vw,26px)}
+.bacco__t2 p{max-width:36ch;margin-top:1.4em;font-family:var(--cg);font-size:clamp(17px,1.3vw,21px);line-height:1.45;color:var(--marfil2)}
+.bacco__t2 p b{font-weight:500;color:var(--marfil)}
+.bacco__tri{display:flex;width:54px;height:2px;margin-top:1.5em}
+.bacco__tri span{flex:1}.bacco__tri span:nth-child(1){background:#3f8f5a}.bacco__tri span:nth-child(2){background:var(--marfil)}.bacco__tri span:nth-child(3){background:#c4333b}
+
+@media (max-width:760px){
+  .bacco{height:300svh}
+  .bacco__puerta{width:150vw}
+  .bacco__velo{display:block;background:linear-gradient(0deg,#000 0%,rgba(0,0,0,.92) 34%,rgba(0,0,0,0) 58%)}
+  .bacco__t1,.bacco__t2{left:22px;right:22px;width:auto;top:auto;bottom:5svh;translate:none}
+  .bacco__t1 h2 .nom{font-size:clamp(60px,17vw,78px)}
+  .bacco__t1 h2 .q{font-size:clamp(36px,10vw,46px)}
+  .bacco__t1 h2 .q:first-child,.bacco__t2 h3 .q:first-child{margin-left:0}
+  .bacco__verso{font-size:clamp(23px,6.6vw,29px)}
+  .bacco__nota{margin:1em 0 0;font-size:15.5px}
+  .bacco__t2 h3{font-size:clamp(56px,17vw,80px)}
+  .bacco__t2 p{font-size:16.5px;margin-top:1em}
+}
+@media (prefers-reduced-motion:reduce){.bacco__txt>*{transition:none}}
+</style>
+
+<section class="bacco" id="quienes-somos" aria-label="Quiénes somos: la leyenda de Bacco">
+  <div class="bacco__fijo">
+    <div class="bacco__puerta" aria-hidden="true"><img src="assets/bacco/puerta-fondo.webp" alt="" decoding="async"></div>
+    <canvas class="bacco__lienzo" aria-hidden="true"></canvas>
+    <div class="bacco__velo" aria-hidden="true"></div>
+
+    <div class="bacco__txt bacco__t1">
+      <div class="bacco__kicker">Chi siamo <b>·</b> Quiénes somos</div>
+      <h2 class="tx"><span class="pre">la leyenda de</span><span class="q">“</span><span class="nom">Bacco</span><span class="q">”</span></h2>
+      <div class="bacco__versos tx">
+        <span class="bacco__verso">Lo criaron las ninfas</span>
+        <span class="bacco__verso">en la sombra de <i>las vides</i>.</span>
+      </div>
+      <p class="bacco__nota">Creció en los montes de Nisa, lejos de los dioses, aprendiendo de la uva. Los romanos lo llamaron <i>Liber</i>, el que libera: con la música, el éxtasis o el vino, desataba a los hombres de su estado de siempre.</p>
+    </div>
+
+    <div class="bacco__txt bacco__t2">
+      <div class="bacco__kicker">Benvenuto a Napul’è</div>
+      <h3 class="tx"><span class="q">“</span>Alla <i>salute</i>!<span class="q">”</span></h3>
+      <span class="par">(y a brindar)</span>
+      <p>Somos un grupo de soñadores <b>apegados a nuestras raíces</b>, enamorados de nuestra ciudad y de la cocina de nuestras mamme y nonne. De Bacco heredamos el resto: la mesa larga, la copa llena.</p>
+      <div class="bacco__tri" aria-hidden="true"><span></span><span></span><span></span></div>
+    </div>
+  </div>
+</section>
+
+<script>
+/* Quiénes somos: secuencia renderizada en Blender (escaneo del Bacco de Miguel Ángel, SMK, dominio público).
+   El scroll elige el cuadro: de tres cuartos a perfil y acercamiento a la cara, como el ejemplo del pin. */
+(function(){
+  const sec=document.querySelector('.bacco');if(!sec)return;
+  const cv=sec.querySelector('.bacco__lienzo'),cx=cv.getContext('2d'),fijo=sec.querySelector('.bacco__fijo');
+  const T=[...sec.querySelectorAll('.bacco__txt')];
+  const puerta=sec.querySelector('.bacco__puerta'),movilP=()=>innerWidth<=760;
+  const N=72,cuadros=[];let W=0,H=0,dpr=1,movil=false,ultimo=-1,listos=0;
+  const carpeta=()=>matchMedia('(max-width:760px)').matches?'assets/bacco/m/':'assets/bacco/d/';
+  function cargar(){
+    const c=carpeta();
+    // primero el cuadro 0, después el resto de a uno en orden
+    const pedir=i=>{if(i>=N)return;const im=new Image();im.decoding='async';im.onload=()=>{listos++;if(i===0||i===ultimo)pintar(true);pedir(i+1)};im.onerror=()=>pedir(i+1);im.src=c+'f'+String(i).padStart(3,'0')+'.webp';cuadros[i]=im};
+    pedir(0);
+  }
+  let lado=0;
+  function medir(){W=fijo.clientWidth;H=fijo.clientHeight;movil=W<=760;dpr=Math.min(2,devicePixelRatio||1);lado=Math.round(movil?1.02*W:Math.min(H*1.18,W*.8));cv.width=cv.height=Math.round(lado*dpr);cv.style.width=cv.style.height=lado+"px";pintar(true)}
+  const cl=(v,a=0,b=1)=>Math.min(b,Math.max(a,v)),ss=(a,b,x)=>{x=cl((x-a)/(b-a));return x*x*(3-2*x)};
+  let p=0,dibujado=null;
+  function progreso(){const r=sec.getBoundingClientRect();return cl(-r.top/(r.height-H))}
+  function pintar(forzar){
+    const i=Math.round(ss(.06,.9,p)*(N-1));
+    let im=cuadros[i];if(!im||!im.complete||!im.naturalWidth){for(let k=i;k>=0;k--){if(cuadros[k]&&cuadros[k].complete&&cuadros[k].naturalWidth){im=cuadros[k];break}}}
+    if(!im)return;ultimo=i;
+    // el lienzo mide lo que el cuadro y se mueve con transform (lo hace la placa de video, sin repintar la pantalla)
+    const x=movil?W/2:W*(.68+.02*ss(.05,.35,p)+.03*ss(.62,.95,p)), y=movil?H*.36:H*.5+H*.03;
+    cv.style.transform=`translate3d(${(x-lado/2).toFixed(1)}px,${(y-lado/2).toFixed(1)}px,0)`;
+    if(!forzar&&im===dibujado)return;dibujado=im;
+    const L=lado;cx.setTransform(dpr,0,0,dpr,0,0);cx.clearRect(0,0,L,L);
+    cx.drawImage(im,0,0,L,L);
+    // bordes esfumados, así nunca se ve el recorte
+    cx.globalCompositeOperation="destination-out";
+    let g=cx.createLinearGradient(0,0,L,0);g.addColorStop(0,"#000");g.addColorStop(.1,"rgba(0,0,0,0)");g.addColorStop(.9,"rgba(0,0,0,0)");g.addColorStop(1,"#000");cx.fillStyle=g;cx.fillRect(0,0,L,L);
+    g=cx.createLinearGradient(0,0,0,L);g.addColorStop(0,"#000");g.addColorStop(.1,"rgba(0,0,0,0)");g.addColorStop(.72,"rgba(0,0,0,0)");g.addColorStop(1,"#000");cx.fillStyle=g;cx.fillRect(0,0,L,L);
+    // y que se funda con el negro antes del borde de abajo de la pantalla
+    if(!movil){const fb=H-(y-L/2);g=cx.createLinearGradient(0,fb-H*.3,0,fb);g.addColorStop(0,"rgba(0,0,0,0)");g.addColorStop(1,"#000");cx.fillStyle=g;cx.fillRect(0,fb-H*.3,L,L);}
+    cx.globalCompositeOperation="source-over";
+  }
+  function cuadro(){
+    p=progreso();puerta.style.transform=`translateZ(0) scale(${(1.1-p*.1).toFixed(4)})`;puerta.style.opacity=((movilP()?.45:.5)-p*.22).toFixed(3);
+    T[0].classList.toggle("ver",p<.5);
+    T[1].classList.toggle("ver",p>=.5);
+    pintar(false);requestAnimationFrame(cuadro);
+  }
+  medir();addEventListener('resize',medir);cargar();requestAnimationFrame(cuadro);
+})();
+</script>
+<!-- /bacco -->
+<!-- ============ CUARTA PANTALLA: UBICACIÓN · NAPULÈ CABALLITO (salón pintado y craquelado, entre columnas, como una lámina de glosario) ============ -->
+<link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Yellowtail&family=Jost:wght@400;500&display=swap" rel="stylesheet">
+<style>
+.ubic{--is:"Instrument Serif",Georgia,serif;--sc:"Yellowtail",cursive;--jo:"Jost",system-ui,sans-serif;--oro:#c8a25a;--rojo:#d42a37;--verde:#2bae5c;--bianco:#f8f3e8;
+  --marfil:#efe4cc;--marfil2:rgba(239,228,204,.72);--marfil3:rgba(239,228,204,.48);--ocre:#b08a52;--linea:rgba(176,138,82,.45);
+  --m:clamp(22px,6.5vw,112px);--colw:max(640px,100svh)*.2765;--col:calc(var(--colw) - var(--asoma));--asoma:calc(var(--colw)*.18);
+  position:relative;z-index:4;height:100svh;min-height:640px;overflow:hidden;color:var(--marfil);background:url(assets/ubicacion/pared.webp) 0 0/auto 100% repeat-x #2a0a0c;isolation:isolate}
+.ubic i{font-style:italic}
+.ubic .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+
+/* el ambiente: el salón pintado y craquelado, apoyado a la derecha y fundido en la sombra */
+.ubic__marco{position:absolute;inset:0;z-index:0}
+.ubic__escena{position:absolute;right:0;top:50%;translate:0 -50%;height:100%;aspect-ratio:3/2;margin-right:calc(var(--col)*.55)}
+.ubic__escena img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block}
+/* hueco del marco de plata, medido sobre salon-craquelado.webp (1536×1024): x 790–1305, y 130–416 */
+.ubic__escena--mapa{z-index:2;pointer-events:none}
+/* la luz del cuadro: la misma pintura, más luminosa, sólo en el sector del marco */
+.ubic__luz{position:absolute;inset:0;width:100%;height:100%;display:block;pointer-events:none;filter:brightness(1.38) contrast(1.04);
+  -webkit-mask:radial-gradient(30% 38% at 68% 27%,#000 35%,rgba(0,0,0,.5) 65%,transparent 100%);mask:radial-gradient(30% 38% at 68% 27%,#000 35%,rgba(0,0,0,.5) 65%,transparent 100%)}
+.ubic__escena--mapa .ubic__mapa{pointer-events:auto}
+.ubic__mapa{position:absolute;left:51.43%;top:12.7%;width:33.59%;height:27.93%;z-index:2;display:block;overflow:hidden;background:#120806}
+.ubic__mapa iframe{position:absolute;left:-10%;top:-16%;width:120%;height:132%;border:0;pointer-events:none;
+  filter:grayscale(1) invert(.9) sepia(.6) saturate(1.3) hue-rotate(-12deg) brightness(1.02) contrast(1.1)}
+.ubic__mapa::after{content:"";position:absolute;inset:0;box-shadow:inset 0 0 26px 4px rgba(0,0,0,.65);pointer-events:none}
+/* rótulo sobre el mapa: también lleva a Google Maps */
+.ubic__abrir{position:absolute;right:10px;bottom:10px;z-index:4;padding:.45em .9em;border-radius:99px;font-family:var(--jo);font-size:11.5px;letter-spacing:.04em;color:var(--bianco);background:rgba(12,5,4,.78);border:1px solid rgba(200,162,90,.55);transition:background .3s,border-color .3s}
+.ubic__mapa:hover .ubic__abrir{background:rgba(92,15,25,.9);border-color:var(--oro)}
+.ubic__pin{position:absolute;left:50%;top:50%;z-index:3;width:12px;height:12px;translate:-50% -50%;border-radius:50%;background:#c2452f;box-shadow:0 0 0 4px rgba(194,69,47,.25),0 0 16px rgba(194,69,47,.6)}
+/* sombra: el lado izquierdo se apaga para que el texto no compita; arriba se funde con el negro de Bacco */
+.ubic__sombra{position:absolute;inset:0;z-index:1;pointer-events:none;
+  background:linear-gradient(180deg,#000 0%,rgba(0,0,0,.9) 8%,rgba(0,0,0,.66) 18%,rgba(0,0,0,.38) 30%,rgba(0,0,0,.14) 42%,rgba(0,0,0,0) 54%,rgba(0,0,0,0) 80%,rgba(12,5,4,.9) 100%),
+             linear-gradient(90deg,#0c0504 0%,rgba(12,5,4,.96) 26%,rgba(12,5,4,.78) 40%,rgba(12,5,4,.25) 56%,rgba(12,5,4,0) 68%)}
+
+/* las columnas a los costados, enmarcando todo */
+.ubic__columna{position:absolute;top:0;height:max(640px,100svh);aspect-ratio:424/1534;z-index:3;pointer-events:none;-webkit-mask:linear-gradient(180deg,rgba(0,0,0,.25) 0,rgba(0,0,0,.7) 9%,#000 20%);mask:linear-gradient(180deg,rgba(0,0,0,.25) 0,rgba(0,0,0,.7) 9%,#000 20%)}
+.ubic__columna img{width:100%;height:100%;display:block;filter:drop-shadow(18px 0 28px rgba(0,0,0,.7)) brightness(.62) saturate(.85)}
+/* luz que cae de arriba y sombra abajo, igual que el salón */
+.ubic__columna::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,#000 0%,rgba(0,0,0,.7) 14%,rgba(12,5,4,.25) 32%,rgba(12,5,4,0) 46%,rgba(12,5,4,0) 70%,rgba(12,5,4,.75))}
+.ubic__columna--izq{left:calc(var(--asoma)*-1)}
+.ubic__columna--der{right:calc(var(--asoma)*-1)}
+.ubic__columna--der img{filter:drop-shadow(-18px 0 28px rgba(0,0,0,.7)) brightness(.5) saturate(.85)}
+
+/* la lámina: como la ficha "Craquelure" */
+.ubic__lamina{position:absolute;z-index:4;left:calc(var(--col) + clamp(28px,4.5vw,80px));top:50%;translate:0 -50%;width:min(520px,38vw)}
+.ubic__rotulo{font-family:var(--jo);font-weight:500;font-size:11px;letter-spacing:.34em;text-transform:uppercase;color:var(--marfil2)}
+.ubic__rotulo::before{content:"";display:inline-block;vertical-align:middle;width:36px;height:3px;margin:-2px 14px 0 0;border-radius:2px;background:linear-gradient(90deg,var(--verde) 0 33.3%,var(--bianco) 33.3% 66.6%,var(--rojo) 66.6%)}
+.ubic__lamina h2{margin-top:.9em;width:min(100%,460px);aspect-ratio:2160/552;background:url(assets/ubicacion/oro-craquelado.webp) 50% 40%/cover #b8913f;-webkit-mask:url(assets/ubicacion/caballito.webp) left center/contain no-repeat;mask:url(assets/ubicacion/caballito.webp) left center/contain no-repeat}
+.ubic__dir{margin-top:.32em;font-family:var(--is);font-weight:400;font-size:clamp(40px,3.9vw,64px);line-height:.95;text-transform:uppercase;color:var(--bianco);text-shadow:0 2px 22px rgba(0,0,0,.35)}
+.ubic__firma{display:block;margin:.18em 0 0 .4em;text-transform:none;text-shadow:none;font-family:var(--sc);font-size:clamp(28px,2.3vw,38px);line-height:1;color:var(--rojo);rotate:-4deg;transform-origin:0 50%}
+.ubic__regla{display:none}
+.ubic__texto{margin-top:.9em;max-width:none;font-family:"Cormorant Garamond",Georgia,serif;font-size:clamp(18px,1.4vw,22px);line-height:1.45;color:var(--crema,#fbf4e4);opacity:.92;text-shadow:0 1px 12px rgba(0,0,0,.6)}
+.ubic__texto b{font-weight:500;color:#fff}
+
+/* horario: la semana entera, el lunes apagado y hoy marcado (punto verde si está abierto) */
+.ubic__horario{display:flex;align-items:center;gap:22px;margin-top:1.6em}
+.ubic__horario .k{font-family:var(--jo);font-weight:500;font-size:10.5px;letter-spacing:.3em;text-transform:uppercase;color:var(--oro)}
+.ubic__dias{display:flex;gap:14px;margin:0;padding:0 22px;list-style:none;border-inline:1px solid rgba(200,162,90,.25)}
+.ubic__dias li{position:relative;font-family:var(--is);font-size:19px;line-height:1;color:var(--marfil2)}
+.ubic__dias li.off{color:rgba(239,228,204,.26)}
+.ubic__dias li.hoy{color:var(--bianco)}
+.ubic__dias li.hoy::after{content:"";position:absolute;left:50%;bottom:-9px;width:4px;height:4px;translate:-50% 0;border-radius:50%;background:var(--oro)}
+.ubic__dias li.hoy.abierto::after{background:#5fae74;box-shadow:0 0 6px rgba(95,174,116,.9)}
+.ubic__horario .v{white-space:nowrap;font-family:var(--is);font-size:19px;color:var(--bianco)}
+.ubic__horario .v i{font-style:normal;color:var(--marfil3);margin:0 .15em}
+.ubic__acciones{display:flex;flex-wrap:wrap;align-items:center;gap:14px 16px;margin-top:clamp(22px,3.6svh,32px)}
+/* botón de seda bordó con filo dorado; "Cómo llegar" como su par, de contorno */
+.ubic__btn,.ubic__link{display:inline-flex;align-items:center;justify-content:center;min-height:56px;padding:0 2.2em;border-radius:99px;text-decoration:none;font-family:var(--is);font-size:21px;letter-spacing:.01em;line-height:1;transition:background-position 1.2s cubic-bezier(.2,.7,.2,1),border-color .3s,color .3s,background-color .3s,box-shadow .4s,transform .4s}
+.ubic__btn{color:#fff6ea;border:1px solid rgba(214,176,106,.65);
+  background:linear-gradient(180deg,rgba(255,235,220,.1),rgba(0,0,0,0) 50%,rgba(0,0,0,.22)),url(assets/ubicacion/seda-bordo.webp) 50% 50%/cover #5c0f19;
+  box-shadow:inset 0 1px 0 rgba(255,220,200,.22),0 14px 34px -14px rgba(120,10,25,.9),0 2px 6px rgba(0,0,0,.5);text-shadow:0 1px 2px rgba(0,0,0,.4)}
+.ubic__btn:hover{filter:brightness(1.1);border-color:rgba(232,200,130,.95);transform:translateY(-2px)}
+.ubic__link{color:var(--bianco);border:1px solid rgba(200,162,90,.7);background-color:rgba(12,5,4,.45)}
+.ubic__link:hover{background-color:rgba(200,162,90,.12);border-color:var(--oro);transform:translateY(-2px)}
+.ubic :focus-visible{outline:2px solid var(--bianco);outline-offset:4px}
+
+/* pie: filete, logo chico y contacto en minúscula, sin rótulos espaciados */
+.ubic__pie{position:absolute;z-index:4;left:calc(var(--col) + clamp(28px,4.5vw,80px));right:calc(var(--col) + clamp(28px,4.5vw,80px));bottom:clamp(16px,3svh,28px);
+  display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px 28px;padding-top:clamp(12px,2svh,18px);border-top:1px solid rgba(239,228,204,.12);font-family:var(--jo);font-size:13px;color:var(--marfil3)}
+.ubic__marca{display:flex;align-items:center;gap:14px}
+.ubic__marca i{display:block;height:26px;aspect-ratio:1595/857;background:var(--oro);opacity:.9;-webkit-mask:url(assets/logo.webp) center/contain no-repeat;mask:url(assets/logo.webp) center/contain no-repeat;mask-mode:luminance}
+.ubic__marca span,.ubic__pie a{font-family:var(--is);font-size:16px;letter-spacing:.07em;text-transform:uppercase;-webkit-text-stroke:.3px currentColor}
+.ubic__marca span{color:var(--marfil2)}
+.ubic__pie nav{display:flex;flex-wrap:wrap;align-items:center;gap:6px 24px}
+.ubic__pie a{color:var(--marfil2);text-decoration:none;transition:color .25s}.ubic__pie a:hover{color:var(--bianco)}
+.ubic__pie nav a{display:inline-flex;align-items:center;gap:24px}
+.ubic__pie nav a+a::before{content:"";width:3px;height:3px;border-radius:50%;background:rgba(200,162,90,.6)}
+@media (max-width:760px){
+  /* celular: toda la sección sobre la misma pared craquelada; el cuadro se disuelve en ella */
+  .ubic{--colw:auto;--col:0px;height:auto;min-height:100svh;display:flex;flex-direction:column;
+    background:linear-gradient(180deg,rgba(30,6,9,.15) 0%,rgba(30,6,9,.32) 45%,rgba(20,4,6,.62) 100%),url(assets/ubicacion/pared-v.webp) 50% 0/cover #1a0806}
+  .ubic__marco{position:relative;inset:auto;height:64vw;overflow:hidden;flex:none;margin-top:4svh}
+  /* en el celular se recorta la parte del cuadro y el sillón (x 690–1400 de la imagen) */
+  /* solo el cuadro con el mapa: sin sillón ni columnas */
+  .ubic__escena{right:auto;left:-94vw;top:-4vw;translate:none;width:210vw;height:auto;margin:0}
+  .ubic__sombra{display:none}
+  .ubic__marco{-webkit-mask:linear-gradient(180deg,#000 0,#000 61.6vw,transparent 63.6vw),radial-gradient(90% 95% at 50% 45%,#000 72%,transparent 100%);-webkit-mask-composite:source-in;mask:linear-gradient(180deg,#000 0,#000 61.6vw,transparent 63.6vw) intersect,radial-gradient(90% 95% at 50% 45%,#000 72%,transparent 100%)}
+  .ubic::before{content:"";position:absolute;inset:0 0 auto;height:22svh;z-index:2;pointer-events:none;background:linear-gradient(180deg,#000,rgba(0,0,0,0))}
+  .ubic__columna{display:none}
+  .ubic__mapa iframe{left:-30%;top:-50%;width:160%;height:200%}
+  .ubic__lamina{position:relative;left:auto;top:auto;translate:none;width:auto;margin:4vw 26px 0;position:relative;z-index:4}
+  .ubic__lamina h2{width:min(100%,300px)}
+  .ubic__dir{font-size:clamp(34px,10vw,44px)}
+  .ubic__texto{font-size:18px}
+  .ubic__pie{position:relative;left:auto;right:auto;bottom:auto;margin:36px 26px 24px;flex-direction:column;align-items:flex-start}
+  .ubic__horario{gap:12px}
+  .ubic__acciones{flex-direction:column;align-items:stretch;gap:12px}
+  .ubic__dias{gap:9px;padding:0 12px}
+  .ubic__dias li,.ubic__horario .v{font-size:17px}
+  .ubic__pie nav{flex-direction:column;align-items:flex-start;gap:8px}
+  .ubic__pie nav a+a::before{display:none}
+}
+</style>
+
+<section class="ubic" id="ubicacion" aria-label="Dónde estamos: Napulè Caballito">
+  <div class="ubic__marco">
+    <div class="ubic__escena">
+      <img src="assets/ubicacion/salon-craquelado.webp" alt="" loading="lazy" decoding="async">
+    </div>
+    <div class="ubic__sombra" aria-hidden="true"></div>
+    <div class="ubic__escena ubic__escena--mapa">
+      <img class="ubic__luz" src="assets/ubicacion/salon-craquelado.webp" alt="" loading="lazy" decoding="async">
+      <a class="ubic__mapa" href="https://maps.app.goo.gl/XWbSTHA2DrAKZ16H9" target="_blank" rel="noopener" aria-label="Ver Napulè en Google Maps (se abre en otra pestaña)">
+        <iframe src="https://maps.google.com/maps?ll=-34.62564,-58.44528&amp;t=m&amp;z=16&amp;output=embed" title="Mapa: José A. Terry 300, Caballito" tabindex="-1" referrerpolicy="no-referrer-when-downgrade"></iframe>
+        <span class="ubic__pin" aria-hidden="true"></span>
+        <span class="ubic__abrir" aria-hidden="true">Abrir en Google Maps</span>
+      </a>
+    </div>
+    <div class="ubic__columna ubic__columna--izq" aria-hidden="true"><img src="assets/ubicacion/columna.webp" alt="" decoding="async"></div>
+    <div class="ubic__columna ubic__columna--der" aria-hidden="true"><img src="assets/ubicacion/columna.webp" alt="" decoding="async"></div>
+  </div>
+
+  <div class="ubic__lamina">
+    <div class="ubic__rotulo">Dove siamo</div>
+    <h2><span class="sr">Caballito</span></h2>
+    <p class="ubic__dir">José A. Terry 300</p>
+    <div class="ubic__regla" aria-hidden="true"></div>
+    <p class="ubic__texto">La gastronomía del sur de Italia, en Buenos Aires.</p>
+    <div class="ubic__horario"><span class="k">Horario</span><ol class="ubic__dias" id="ubic-dias" aria-hidden="true"><li>L</li><li>M</li><li>M</li><li>J</li><li>V</li><li>S</li><li>D</li></ol><span class="v">12<i>—</i>24 h</span><span class="sr" id="ubic-estado" aria-live="polite"></span></div>
+    <div class="ubic__acciones">
+      <a class="ubic__btn" href="https://wa.me/message/CMU5EQOZET25F1" target="_blank" rel="noopener">Reservar mesa<span class="sr"> por WhatsApp (se abre en otra pestaña)</span></a>
+      <a class="ubic__link" href="https://maps.app.goo.gl/XWbSTHA2DrAKZ16H9" target="_blank" rel="noopener">Cómo llegar<span class="sr"> (Google Maps, se abre en otra pestaña)</span></a>
+    </div>
+  </div>
+
+  <footer class="ubic__pie">
+    <div class="ubic__marca"><i role="img" aria-label="Napulè"></i><span>Cucina del Sud Italia</span></div>
+    <nav aria-label="Contacto y redes">
+      <a href="https://www.instagram.com/napulegastronomia/" target="_blank" rel="noopener">Instagram</a>
+      <a href="mailto:info@napule.com.ar">info@napule.com.ar</a>
+      <a href="tel:+5491130720300">11 3072-0300</a>
+    </nav>
+  </footer>
+</section>
+
+<script>
+/* abierto / cerrado según la hora de Buenos Aires (martes a domingo, 12 a 24) */
+(function(){
+  const el=document.getElementById('ubic-estado'),dias=document.querySelectorAll('#ubic-dias li');if(!el)return;dias[0]&&dias[0].classList.add('off');
+  function ver(){
+    const f=new Intl.DateTimeFormat('en-US',{timeZone:'America/Argentina/Buenos_Aires',weekday:'short',hour:'numeric',hour12:false}).formatToParts(new Date());
+    const d=['Sun','Mon','Tue','Wed','Thu','Fri','Sat'].indexOf(f.find(x=>x.type==='weekday').value),h=+f.find(x=>x.type==='hour').value%24;
+    const abre=d!==1&&h>=12;
+    dias.forEach((li,i)=>{const h=i===(d+6)%7;li.classList.toggle('hoy',h);li.classList.toggle('abierto',h&&abre)});
+    el.textContent='De martes a domingo, de 12 a 24 h. '+(abre?'Ahora está abierto.':'Ahora está cerrado.');
+  }
+  ver();setInterval(ver,60000);
+})();
+</script>
+<!-- /ubicacion -->
+</main>
+<script>
+/* ---------- transición portada → pizza (misma que Fendor/Batman) ---------- */
+(function(){
+  const A=document.getElementById('inicio'),B=document.getElementById('pizza'),cos=document.querySelector('.costura');if(!A||!B)return;
+  A.classList.add('lgA');A.insertAdjacentHTML('beforeend','<div class="sombra" aria-hidden="true"></div>');
+  function para(){const vh=innerHeight,top=A.offsetTop,h=A.offsetHeight;
+    const p=Math.max(0,Math.min(1,(scrollY-(top+h-vh))/vh)), k=1-Math.pow(1-p,2);
+    A.style.transform=p>0?`translate3d(0,${k*vh*.45}px,0) scale(${1-k*.04})`:'';
+    A.style.setProperty('--shade',(k*.85).toFixed(3));cos.style.setProperty('--seam',Math.min(1,p*2.5).toFixed(3));B.style.setProperty('--entra',p.toFixed(3))}
+  addEventListener('scroll',para,{passive:true});addEventListener('resize',para);para();
+  /* scroll con inercia (solo compu) */
+  if(matchMedia('(prefers-reduced-motion: reduce)').matches||matchMedia('(pointer: coarse)').matches)return;
+  let tgt=scrollY,cur=scrollY,run=false;const max=()=>document.documentElement.scrollHeight-innerHeight;
+  function step(){cur+=(tgt-cur)*.09;if(Math.abs(tgt-cur)<.4){cur=tgt;run=false}scrollTo(0,cur);if(run)requestAnimationFrame(step)}
+  addEventListener('wheel',e=>{if(e.ctrlKey)return;e.preventDefault();tgt=Math.max(0,Math.min(max(),tgt+e.deltaY*(e.deltaMode===1?16:1)));
+    if(!run){run=true;cur=scrollY;requestAnimationFrame(step)}},{passive:false});
+  addEventListener('scroll',()=>{if(!run)tgt=cur=scrollY},{passive:true});
+})();
+</script>
+
+
+<script>
+/* ===== Layout según la geometría de la escena =====
+   PERFIL = altura (fracción del alto de la imagen) donde empieza la pintura, medida en 21 columnas (0%, 5% … 100%). */
+const ESCENAS={
+  h:{r:941/1672,perfil:[.333,.348,.272,.271,.285,.377,.328,.402,.441,.418,.395,.508,.482,.503,.426,.416,.39,.429,.306,.307,.307]},
+  v:{r:1672/941,perfil:[.3,.296,.304,.318,.337,.389,.362,.362,.413,.416,.431,.42,.391,.483,.443,.433,.417,.378,.35,.336,.328]}
+};
+const portada=document.querySelector('.portada'),tit=document.querySelector('.titulo');
+function contorno(e,fx){const p=e.perfil,u=Math.min(20,Math.max(0,fx*20)),i=Math.floor(u),k=u-i;return p[i]*(1-k)+(p[Math.min(20,i+1)])*k}
+function layout(){
+  /* VERSIÓN B: el logo toma el lugar protagonista sobre la escena y BIENVENIDOS queda chico arriba.
+     Logo y querubines se calculan para que nada pise la pintura: cada uno se mide contra el contorno real de la escena. */
+  const W=portada.clientWidth,H=portada.clientHeight,movil=W<=760,e=movil?ESCENAS.v:ESCENAS.h;
+  const k=movil?.66:.68;                 // ancho del querubín / ancho del logo (misma relación mano-logo que antes)
+  const topPad=movil?66:30, gap=movil?18:22, margen=movil?10:14, vaiven=10;
+  const LR=.537;                        // alto/ancho de logo.webp
+  // 1) BIENVENIDOS chico arriba, centrado
+  const AR=2021/524;                   // benvenuti.webp recortada justo a las letras
+  // BENVENUTI va alineado al logo: centrado en su eje óptico (52,6% del ancho de logo.webp) y con ancho proporcional al logo
+  const twDe=L=>Math.max(movil?104:124,Math.min(movil?128:168,.3*L)), thDe=L=>twDe(L)/AR, tt=topPad, EJE=.026;
+  // 2) escena: ancho completo, apoyada abajo
+  let iw=W,ih=W*e.r;if(ih<H*.8){ih=H*.8;iw=ih/e.r}
+  let ix=(W-iw)/2,iy=H-ih;
+  const cy=x=>iy+ih*contorno(e,(x-ix)/iw);                    // y donde empieza la pintura en la columna x
+  const minCy=(x0,x1)=>{let m=1e9;for(let j=0;j<=24;j++)m=Math.min(m,cy(x0+(x1-x0)*j/24));return m};
+  // T máximo para un logo de ancho L: el logo y los querubines (zona visible del cuadro) por encima del contorno
+  const Tmax=L=>{const w=k*L,lx=(W-L)/2,boxL=lx+.06*L-.84*w,boxT=.30*L-.51*w;
+    const rects=[[lx,lx+L,LR*L],[boxL+.079*w,boxL+.844*w,boxT+.724*w],[W-(boxL+.844*w),W-(boxL+.079*w),boxT+.724*w]];
+    return Math.min(...rects.map(([a,b,bot])=>minCy(Math.max(0,a),Math.min(W,b))-bot-margen-vaiven))};
+  const topMin=L=>tt+thDe(L)+gap-Math.min(0,.30*L-.51*k*L+.245*k*L)+ (movil?6:10); // debajo de BIENVENIDOS, contando la cabeza de los querubines
+  const anchoVis=L=>L*(.88+1.522*k);
+  const Lmin=movil?150:300, Lmax=Math.min(movil?240:640,(W+(movil?40:-48))/(.88+1.522*k));
+  let L=Lmax;
+  const entra=L=>Tmax(L)>=topMin(L);
+  // primero se baja la escena lo necesario (hasta 22% del alto, recorta el pie), después se achica el logo hasta que entre
+  {const falta=topMin(L)-Tmax(L);if(falta>0)iy+=Math.min(falta,ih*.22)}
+  for(let n=0;!entra(L)&&n<80;n++)L*=.98;
+  const T=Math.max(topMin(L),Tmax(L));
+  const st=portada.style;
+  st.setProperty('--ix',ix+'px');st.setProperty('--iy',iy+'px');st.setProperty('--iw',iw+'px');st.setProperty('--ih',ih+'px');
+  st.setProperty('--L',L+'px');st.setProperty('--w',L*k+'px');st.setProperty('--T',T+'px');
+  const sobra=T-topMin(L);              // si queda aire entre título y logo, el título baja a la mitad de ese aire
+  st.setProperty('--tw',twDe(L)+'px');st.setProperty('--tx',EJE*L+'px');st.setProperty('--tt',(tt+Math.max(0,sobra)*.3)+'px');
+  portada.classList.add('lista');
+}
+layout();document.fonts.ready.then(layout);
+addEventListener('resize',()=>requestAnimationFrame(layout));
+
+/* Parallax suave de la escena al scrollear */
+(function(){
+  if(matchMedia('(prefers-reduced-motion: reduce)').matches)return;
+  const img=document.querySelector('.escena img');let t=false;
+  addEventListener('scroll',()=>{if(t)return;t=true;requestAnimationFrame(()=>{img.style.translate=`0 ${scrollY*.15}px`;t=false})},{passive:true});
+})();
+
+/* Querubines: vuelo orgánico (senos superpuestos de distinto período), entrada desde los costados y leve seguimiento del mouse */
+(function(){
+  const els=[...document.querySelectorAll('.angelo')];
+  const quieto=matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const A=els.map((el,k)=>({el,dir:k?-1:1,ph:k?2.3:0}));
+  let mx=0,my=0,tx=0,ty=0;addEventListener('pointermove',e=>{tx=e.clientX/innerWidth*2-1;ty=e.clientY/innerHeight*2-1},{passive:true});
+  let t0=null;
+  function f(now){
+    if(!portada.classList.contains('lista')){requestAnimationFrame(f);return}
+    if(t0===null)t0=now+600;
+    const t=(now-t0)/1000,e=Math.min(1,Math.max(0,t/2.2)),ee=1-Math.pow(1-e,3);
+    mx+=(tx-mx)*.04;my+=(ty-my)*.04;
+    for(const a of A){const p=a.ph;
+      const y=quieto?0:5.5*Math.sin(t*.55+p)+2.6*Math.sin(t*1.27+p*1.9)+1.1*Math.sin(t*2.3+p);
+      const x=quieto?0:3.5*Math.sin(t*.37+p)+1.4*Math.sin(t*.93+p*2.7);
+      const r=-4+(quieto?0:2*Math.sin(t*.48+p)+.7*Math.sin(t*1.6+p*1.3));
+      const sc=1+(quieto?0:.01*Math.sin(t*.8+p));
+      a.el.style.opacity=ee;
+      a.el.style.transform=`translate(${(x-(1-ee)*70+mx*6)*a.dir}px,${y+(1-ee)*18+my*4}px) rotate(${r*a.dir}deg) scale(${sc})`;
+    }
+    if(!quieto||e<1)requestAnimationFrame(f);
+  }
+  requestAnimationFrame(f);
+})();
+</script>
+<script>
+/* en el celular: tocar BENVENUTI lo pinta con la bandera unos segundos */
+(function(){const t=document.querySelector(".titulo__txt");if(!t)return;let k;t.addEventListener("click",()=>{t.classList.toggle("tri");clearTimeout(k);if(t.classList.contains("tri"))k=setTimeout(()=>t.classList.remove("tri"),2500)})})();
+</script>
+</body>
+</html>

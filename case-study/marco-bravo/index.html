@@ -1,0 +1,568 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8"><meta name="robots" content="noindex, nofollow"><meta name="description" content="Propuesta de diseño de Vermelion Studio. No es la web oficial de Marco Bravo.">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Marco Bravo</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;500&family=Inter:wght@400;500;600&family=Poppins:wght@300;600&family=Instrument+Serif&family=Pinyon+Script&family=Cormorant+Garamond:wght@500;600&display=swap" rel="stylesheet">
+<link rel="preload" as="image" href="assets/logo.png">
+<style>
+  :root {
+    --bg: #050505;
+    --texto: rgba(255, 255, 255, 0.82);
+    --texto-suave: rgba(255, 255, 255, 0.55);
+    --borde: rgba(255, 255, 255, 0.14);
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body { background: var(--bg); color: var(--texto); font-family: 'Inter', system-ui, sans-serif; }
+  a { color: inherit; text-decoration: none; }
+
+  /* ---------- header: video de la lluvia de billetes + placa de vidrio ---------- */
+  /* la lluvia ocupa el header y el separador: los billetes siguen cayendo a los costados del billete rasgado */
+  .portada { position: relative; overflow: hidden; background: #000; }
+  .lluvia { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; display: block; }
+  .hero { position: relative; height: clamp(340px, 50vh, 500px); }
+
+  /* placa de vidrio del header (posición y armado) */
+  .vidrio {
+    position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); z-index: 1;
+    width: min(72vw, 920px); height: 82%;
+    display: grid; grid-template-rows: auto 1fr auto;
+    padding: clamp(14px, 2vw, 26px) clamp(18px, 2.8vw, 40px);
+  }
+
+  /* ---------- cristal: vidrio esmerilado con canto grueso, como el mockup ---------- */
+  .cristal {
+    position: relative; isolation: isolate; overflow: hidden;
+    border-radius: clamp(20px, 2.4vw, 30px);
+    background:
+      linear-gradient(135deg, rgba(255,255,255,0.06) 0%, rgba(255,255,255,0.015) 45%, rgba(255,255,255,0.035) 100%),
+      rgba(34, 34, 34, 0.22);
+    -webkit-backdrop-filter: blur(18px) saturate(140%) brightness(0.92);
+    backdrop-filter: blur(18px) saturate(140%) brightness(0.92);
+    box-shadow:
+      inset 0 2px 0 rgba(255,255,255,0.26),          /* canto superior que agarra la luz */
+      inset 2px 0 0 rgba(255,255,255,0.1),
+      inset 0 -2px 0 rgba(0,0,0,0.6),                /* canto inferior en sombra */
+      inset -2px 0 0 rgba(0,0,0,0.35),
+      inset 0 0 0 3px rgba(255,255,255,0.035),       /* segundo bisel */
+      inset 0 3px 8px rgba(255,255,255,0.07),
+      inset 0 0 28px rgba(255,255,255,0.06),         /* espesor del vidrio en el borde */
+      0 2px 0 rgba(255,255,255,0.03),
+      0 40px 90px rgba(0,0,0,0.65), 0 12px 30px rgba(0,0,0,0.45);
+  }
+  /* borde biselado: más claro arriba a la izquierda, se apaga hacia abajo a la derecha */
+  .cristal::before {
+    content: ""; position: absolute; inset: 0; border-radius: inherit; padding: 1px; pointer-events: none; z-index: 1;
+    background: linear-gradient(150deg, rgba(255,255,255,0.6) 0%, rgba(255,255,255,0.14) 30%, rgba(255,255,255,0.05) 60%, rgba(255,255,255,0.3) 100%);
+    -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+    -webkit-mask-composite: xor; mask-composite: exclude;
+  }
+  /* reflejo del vidrio: brillo diagonal suave arriba a la izquierda y un filo de luz más fino */
+  .cristal::after {
+    content: ""; position: absolute; inset: 0; pointer-events: none; border-radius: inherit; z-index: 1;
+    background:
+      linear-gradient(118deg, rgba(255,255,255,0.10) 0%, rgba(255,255,255,0.035) 24%, rgba(255,255,255,0) 42%),
+      linear-gradient(118deg, rgba(255,255,255,0) 52%, rgba(255,255,255,0.045) 60%, rgba(255,255,255,0) 68%);
+  }  .cristal > * { position: relative; z-index: 2; }
+  /* vidrio esmerilado sin backdrop-filter: una copia chiquita del video dibujada en un canvas y agrandada (queda borrosa sola).
+     El backdrop-filter recalculaba el desenfoque en cada cuadro y en placas de video integradas trababa la lluvia. */
+  .cristal > .copia-lluvia { position: absolute; inset: 0; width: 100%; height: 100%; z-index: 0; display: block; }
+  .cristal.con-copia { backdrop-filter: none; -webkit-backdrop-filter: none; }
+  .hero .vidrio { position: absolute; }   /* la placa del header sigue centrada sobre la lluvia */
+
+  /* halo de luz tenue por detrás del vidrio + haz diagonal desde arriba a la izquierda */
+  .halo { position: relative; }
+  .halo::before {
+    content: ""; position: absolute; pointer-events: none; z-index: 0;
+    left: -12%; right: -12%; top: -30%; bottom: -30%;
+    background:
+      linear-gradient(118deg, transparent 8%, rgba(255,255,255,0.07) 16%, rgba(255,255,255,0.17) 25%, rgba(255,255,255,0.08) 33%, rgba(255,255,255,0.025) 41%, transparent 50%),
+      radial-gradient(ellipse 54% 54% at 50% 50%, rgba(255,226,170,0.15), rgba(255,226,170,0.05) 50%, transparent 78%);
+    /* bordes difuminados (estático, se pinta una vez): sin esto el haz se cortaba en el borde de la caja */
+    -webkit-mask: radial-gradient(closest-side, #000 55%, transparent 100%); mask: radial-gradient(closest-side, #000 55%, transparent 100%);
+  }
+  .menu { display: flex; justify-content: flex-end; gap: clamp(18px, 3vw, 40px); position: relative; z-index: 2; }
+  .menu a {
+    font-family: 'Barlow', sans-serif; font-size: 13px; font-weight: 400; letter-spacing: 0.06em; text-transform: uppercase; color: var(--texto);
+    transition: color .2s;
+  }
+  .menu a:hover, .menu a:focus-visible { color: #fff; }
+
+  .centro { display: grid; place-items: center; min-height: 0; position: relative; z-index: 2; }
+  h1 { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
+
+  /* logo con destello del cromo: una banda de luz que solo se ve sobre el logo */
+  .logo {
+    position: relative; width: min(46vw, 580px); max-height: 100%; aspect-ratio: 1606 / 564;
+    isolation: isolate; transition: transform .6s cubic-bezier(.2,.7,.2,1); will-change: transform;
+  }
+  .logo img { display: block; width: 100%; height: 100%; }
+  .brillo {
+    position: absolute; inset: 0; overflow: hidden; pointer-events: none; mix-blend-mode: overlay;
+    -webkit-mask: url(assets/logo.png) center / 100% 100% no-repeat;
+            mask: url(assets/logo.png) center / 100% 100% no-repeat;
+  }
+  .brillo::before {
+    content: ""; position: absolute; top: 0; bottom: 0; left: 0; width: 100%;
+    background: linear-gradient(104deg,
+      transparent 30%, rgba(255,236,196,0.22) 41%, rgba(255,240,210,0.9) 48%, #fff8ea 50%,
+      rgba(255,240,210,0.9) 52%, rgba(255,236,196,0.22) 59%, transparent 70%);
+    transform: translateX(var(--x, -120%)); will-change: transform;
+  }
+
+  .redes { display: flex; justify-content: flex-end; position: relative; z-index: 2; }
+  .redes a { display: grid; place-items: center; width: 36px; height: 36px; color: var(--texto); transition: color .2s; }
+  .redes a:hover, .redes a:focus-visible { color: #fff; }
+  .redes svg { width: 18px; height: 18px; }
+
+  /* el header se funde en el negro de la página: sin corte entre pantallas */
+  .portada::after {
+    content: ""; position: absolute; left: 0; right: 0; bottom: 0; height: 22%; pointer-events: none;
+    background: linear-gradient(to bottom, rgba(5,5,5,0) 0%, rgba(5,5,5,0.6) 50%, var(--bg) 100%);
+  }
+
+  /* ---------- lo que va adentro: tira compacta, 4 piezas separadas por filetes ---------- */
+  .elementos { max-width: 640px; margin: 0 auto; padding: clamp(14px, 2vw, 26px) 16px clamp(18px, 3vw, 34px); text-align: center; }
+  .rotulo {
+    font-family: 'Cormorant Garamond', serif; font-weight: 500; font-size: 13px; letter-spacing: 0.34em;
+    text-transform: uppercase; color: rgba(236,230,214,0.7); margin-bottom: clamp(10px, 1.6vw, 18px);
+  }
+  .recursos { display: grid; grid-template-columns: repeat(4, 1fr); }
+  .recurso { margin: 0; padding: 0 clamp(6px, 1.2vw, 14px); }
+  .recurso + .recurso { border-left: 1px solid rgba(255,255,255,0.07); }
+  .recurso .foto { aspect-ratio: 4 / 5; overflow: hidden; }
+  .recurso img {
+    display: block; width: 100%; height: 100%; object-fit: cover;
+    -webkit-mask: radial-gradient(ellipse 50% 50% at 50% 50%, #000 55%, transparent 100%);
+            mask: radial-gradient(ellipse 50% 50% at 50% 50%, #000 55%, transparent 100%);
+    transition: transform 1.2s cubic-bezier(.2,.7,.2,1), filter .6s;
+  }
+  .recurso:hover img { transform: scale(1.06); filter: brightness(1.15); }
+  .recurso figcaption { margin-top: 4px; font-family: 'Inter', sans-serif; font-size: 12px; font-weight: 400; color: var(--texto-suave); line-height: 1.3; }
+
+  /* ---------- oro, dinero y poder: tarjeta de vidrio con la composición de la referencia ---------- */
+  .nosotros { position: relative; display: grid; place-items: center; padding: clamp(24px, 4vw, 56px) 16px clamp(14px, 1.6vw, 22px); }
+  .nosotros .halo { width: min(560px, 100%); }
+  /* sin backdrop-filter: detrás sólo hay negro y el halo, se ve igual y no le roba fluidez a los videos */
+  .nosotros .tarjeta { backdrop-filter: none; -webkit-backdrop-filter: none; background: linear-gradient(135deg, rgba(255,255,255,0.075) 0%, rgba(255,255,255,0.025) 45%, rgba(255,255,255,0.045) 100%), rgba(30,30,30,0.55); }
+  .tarjeta { padding: clamp(34px, 4.5vw, 56px) clamp(22px, 4vw, 52px) clamp(26px, 3.2vw, 38px); text-align: center; display: grid; justify-items: center; }
+  /* bloque tipográfico: mayúsculas altas y angostas, con la palabra en caligrafía cruzándolas */
+  .lema {
+    display: grid; justify-items: center; margin: 0;
+    font-family: 'Instrument Serif', serif; font-weight: 400; text-transform: uppercase;
+    font-size: clamp(58px, 6.6vw, 96px); line-height: 0.84; letter-spacing: 0.01em; color: #ece6d6;
+  }
+  .lema span { display: block; }
+  .lema .l1 { transform: translateX(0.62em); }
+  .lema .l2 {
+    font-family: 'Pinyon Script', cursive; text-transform: none; font-size: 1.22em; line-height: 1;
+    margin: -0.34em 0 -0.3em; transform: translateX(-0.2em) rotate(-4deg); position: relative; z-index: 1;
+    text-shadow: 0 0 0.06em rgba(18,18,18,0.95);
+  }
+  .lema .l3 { letter-spacing: 0.02em; }
+  /* versión en dorado cromado (ChatGPT, recortada con transparencia) */
+  .lema-oro img { display: block; width: min(440px, 100%); height: auto; }
+  /* bajada espaciada, como "ENTER THE SOCIETY" */
+  .bajada {
+    margin-top: clamp(20px, 2.4vw, 28px); font-family: 'Cormorant Garamond', serif; font-weight: 500;
+    font-size: clamp(13px, 1.1vw, 16px); letter-spacing: 0.3em; text-transform: uppercase; color: rgba(236,230,214,0.78);
+  }
+  /* firma al pie, como "VINTAGE PLANET" */
+  .firma {
+    margin-top: clamp(26px, 3.4vw, 40px); font-family: 'Cormorant Garamond', serif; font-weight: 600;
+    font-size: clamp(12px, 1vw, 14px); letter-spacing: 0.42em; text-transform: uppercase; color: #ece6d6;
+  }
+  /* ---------- toque de vitrina: cada elemento detrás de un vidrio con filo iridiscente y reflejo (sin caja) ---------- */
+  .elementos:has(.vitrinas) { max-width: 720px; }
+  .vitrinas { gap: clamp(10px, 1.8vw, 20px); padding: 0 6px; }
+  .vitrina { padding: 0; }
+  .vitrina + .vitrina { border-left: 0; }
+  .vidrio-v { position: relative; aspect-ratio: 4 / 5; border-radius: 14px; overflow: hidden;
+    background: linear-gradient(160deg, rgba(255,255,255,0.05), rgba(255,255,255,0.01) 45%, rgba(255,255,255,0.03));
+    box-shadow: inset 0 1px 0 rgba(255,255,255,0.35), inset 0 -1px 0 rgba(140,170,255,0.25), 0 16px 30px rgba(0,0,0,0.5); }
+  .vidrio-v::before { content: ""; position: absolute; inset: 0; border-radius: inherit; padding: 1px; pointer-events: none; z-index: 2;
+    background: linear-gradient(135deg, rgba(255,255,255,0.6), rgba(150,180,255,0.2) 30%, rgba(255,255,255,0.04) 55%, rgba(255,170,220,0.25) 80%, rgba(255,230,160,0.45));
+    -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0); -webkit-mask-composite: xor; mask-composite: exclude; }
+  .vidrio-v::after { content: ""; position: absolute; inset: 0; pointer-events: none; z-index: 2;
+    background: linear-gradient(115deg, rgba(255,255,255,0.13) 0%, rgba(255,255,255,0.03) 24%, transparent 38%, transparent 72%, rgba(255,255,255,0.04) 84%, transparent 92%); }
+  .vitrina .foto { position: absolute; inset: 0; aspect-ratio: auto; }
+  .vitrina figcaption { margin-top: 8px; text-align: center; }
+  @media (max-width: 700px) { .vitrinas { grid-template-columns: repeat(4, 1fr); gap: 8px; } }
+
+  /* ---------- billetes colgando del anzuelo a los costados: desde "lo que va adentro" hasta el pie del vidrio ---------- */
+  .colgantes { position: relative; overflow: hidden; overflow-x: clip; overflow-y: visible; }
+  .anzuelo {
+    position: absolute; top: 0; height: calc(100% - clamp(14px, 1.6vw, 22px)); width: auto; pointer-events: none;
+    /* el hilo nace desde arriba: el degradé viene dentro del webp (una máscara acá repintaba en cada cuadro) */
+    transform-origin: 50% 0; transform: rotate(0.6deg);
+  }
+  .colgantes.quietos .anzuelo { animation-play-state: paused; }
+  .anzuelo.izq { right: calc(50% + 330px); }
+  .anzuelo.der { left: calc(50% + 330px); transform: rotate(-0.6deg); }
+  @keyframes hamaca { 0%, 100% { transform: rotate(1.2deg); } 50% { transform: rotate(-1.2deg); } }
+  @media (prefers-reduced-motion: reduce) { .anzuelo { animation: none; } }
+  @media (max-width: 980px) { .anzuelo { display: none; } }
+  /* aparición al llegar con el scroll */
+  .aparece { opacity: 0; transform: translateY(30px); filter: blur(8px); transition: opacity 1s ease, transform 1s cubic-bezier(.2,.7,.2,1), filter 1s ease; }
+  .aparece.visto { opacity: 1; transform: none; filter: none; }
+  @media (prefers-reduced-motion: reduce) { .aparece { opacity: 1; transform: none; filter: none; transition: none; } }
+
+  /* ---------- portafolio: los cuadros reales (videos de sus reels) son los protagonistas; la figura cromada es apenas un acento detrás del título ---------- */
+  .portafolio { max-width: 1180px; margin: 0 auto; padding: 0 clamp(16px, 3vw, 40px) clamp(50px, 7vw, 100px); }
+  .encabezado { position: relative; display: grid; place-items: end center; height: clamp(170px, 16vw, 210px); margin: calc(-1 * clamp(14px, 1.6vw, 22px)) 0 clamp(16px, 2vw, 26px); }
+  .encabezado .figura { position: absolute; bottom: 0; left: 50%; transform: translateX(-50%); height: 117%; width: auto; pointer-events: none;
+    /* la cabeza sube y apoya sobre el borde del vidrio de arriba: sale hacia adelante, como un cuadro 3D */
+    z-index: 1;
+    -webkit-mask: linear-gradient(to bottom, #000 55%, transparent 94%); mask: linear-gradient(to bottom, #000 55%, transparent 94%); }
+  /* sombra de la cabeza sobre el vidrio, con degradé fijo (un filtro acá le quitaba fluidez a los videos) */
+  .encabezado::before { content: ""; position: absolute; left: 50%; top: -14%; width: 150px; height: 70px; transform: translateX(-50%); border-radius: 50%; background: radial-gradient(closest-side, rgba(0,0,0,0.55), transparent); pointer-events: none; }
+  .titulo-cuadros { z-index: 2; }
+  .titulo-cuadros { position: relative; margin: 0; text-align: center; font-family: 'Instrument Serif', serif; font-weight: 400; text-transform: uppercase;
+    font-size: clamp(44px, 6vw, 84px); line-height: .9; letter-spacing: 0.04em; color: #ece6d6; text-shadow: 0 4px 30px rgba(0,0,0,0.9); }
+  .titulo-cuadros small { display: block; margin-top: 10px; font-family: 'Cormorant Garamond', serif; font-weight: 600; font-size: 12px; letter-spacing: 0.42em; color: var(--texto-suave); text-shadow: none; }
+  .cuadros { display: grid; grid-template-columns: repeat(4, 1fr); gap: clamp(12px, 1.6vw, 22px); }
+  .cuadro { margin: 0; }
+  .cuadro .pantalla { position: relative; aspect-ratio: 540 / 736; border-radius: 6px; overflow: hidden; background: #0b0b0b;
+    box-shadow: 0 0 0 1px rgba(255,255,255,0.09), 0 30px 60px rgba(0,0,0,0.55); transition: transform .5s cubic-bezier(.2,.7,.2,1), box-shadow .5s; }
+  .cuadro video { display: block; width: 100%; height: 100%; object-fit: cover; }
+  /* reflejo de vidrio, el mismo lenguaje que las placas */
+  .cuadro .pantalla::after { content: ""; position: absolute; inset: 0; pointer-events: none; border-radius: inherit;
+    background: linear-gradient(118deg, rgba(255,255,255,0.08) 0%, transparent 30%); box-shadow: inset 0 1px 0 rgba(255,255,255,0.18); }
+  .cuadro:hover .pantalla { transform: translateY(-6px); box-shadow: 0 0 0 1px rgba(255,214,150,0.35), 0 40px 70px rgba(0,0,0,0.6); }
+  .cuadro figcaption { margin-top: 12px; font-family: 'Cormorant Garamond', serif; font-weight: 600; font-size: 12px; letter-spacing: 0.26em; text-transform: uppercase; color: var(--texto-suave); text-align: center; }
+  @media (max-width: 760px) {
+    .cuadros { grid-template-columns: none; grid-auto-flow: column; grid-auto-columns: 68vw; overflow-x: auto; scroll-snap-type: x mandatory; margin: 0 -16px; padding: 0 16px 6px; scrollbar-width: none; }
+    .cuadros::-webkit-scrollbar { display: none; }
+    .cuadro { scroll-snap-align: center; }
+    .titulo-cuadros small { font-size: 10px; letter-spacing: 0.3em; }
+  }
+
+  /* tiros en el vidrio de fondo, desde la figura hasta los cuadros: estáticos, no pesan */
+  .portafolio { position: relative; }
+  main { overflow-x: clip; }
+  .tiro { position: absolute; z-index: 0; pointer-events: none; opacity: .55; height: auto; }
+  .tiro.t1 { width: clamp(200px, 24vw, 330px); left: 2%; top: -8%; transform: rotate(-12deg); }
+  .tiro.t2 { width: clamp(180px, 20vw, 280px); right: 4%; top: -2%; transform: rotate(40deg); opacity: .5; }
+  .tiro.t3 { width: clamp(150px, 16vw, 230px); right: 18%; top: 14%; transform: rotate(-70deg); opacity: .4; }
+  /* a los costados y detrás de los cuadros */
+  .tiro.t4 { width: clamp(200px, 22vw, 300px); left: -17%; top: 40%; transform: rotate(25deg); opacity: .5; }
+  .tiro.t5 { width: clamp(220px, 24vw, 330px); right: -18%; top: 55%; transform: rotate(-35deg); opacity: .5; }
+  .tiro.t7 { width: clamp(180px, 20vw, 280px); left: 52%; top: 32%; transform: rotate(-20deg); opacity: .45; }
+  .encabezado, .cuadros { position: relative; z-index: 1; }
+  @media (max-width: 760px) { .tiro.t1 { left: -12%; top: -4%; } .tiro.t2 { right: -14%; top: 4%; } .tiro.t3, .tiro.t7 { display: none; } .tiro.t4 { left: -20%; } .tiro.t5 { right: -22%; } }
+  /* ---------- contacto: misma placa de vidrio que "oro, dinero y poder", con datos reales de su Instagram ---------- */
+  .contacto { position: relative; z-index: 3; display: grid; place-items: center; padding: clamp(10px, 2vw, 30px) 16px clamp(50px, 7vw, 90px); }
+  .contacto .halo { width: min(860px, 100%); }
+  .contacto .tarjeta { backdrop-filter: none; -webkit-backdrop-filter: none; width: 100%;
+    background: linear-gradient(135deg, rgba(255,255,255,0.075) 0%, rgba(255,255,255,0.025) 45%, rgba(255,255,255,0.045) 100%), rgba(30,30,30,0.55);
+    display: grid; grid-template-columns: 1fr 1fr; align-items: center; gap: clamp(22px, 4vw, 56px); text-align: left; justify-items: stretch; }
+  .pedi { margin: 0; font-family: 'Instrument Serif', serif; font-weight: 400; text-transform: uppercase; color: #ece6d6; font-size: clamp(50px, 5.6vw, 82px); line-height: .86; }
+  .pedi span { display: block; }
+  .pedi .esc { font-family: 'Pinyon Script', cursive; text-transform: none; font-size: 1.1em; margin: -0.28em 0 -0.18em 0.5em; transform: rotate(-4deg); text-shadow: 0 2px 18px rgba(0,0,0,0.6); }
+  /* "Pedí el tuyo" con el mismo lockup que "oro, dinero y poder" */
+  .escena-contacto { display: grid; grid-template-columns: minmax(0, 0.95fr) minmax(0, 1fr); align-items: center; gap: clamp(10px, 3vw, 40px); width: min(1060px, 100%); }
+  .sobre { display: block; width: 100%; height: auto;
+    -webkit-mask: radial-gradient(ellipse 58% 60% at 54% 50%, #000 60%, transparent 100%); mask: radial-gradient(ellipse 58% 60% at 54% 50%, #000 60%, transparent 100%); }
+  .contacto .halo { width: 100%; }
+  .contacto .tarjeta { grid-template-columns: 1fr; gap: 0; }
+  .contacto .bajada { margin: 0 0 14px; text-align: left; }
+  .oculto { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+  .lema .l1-pedi { transform: translateX(0.18em); }
+  .lema .l2-tuyo { font-size: 1.3em; margin: -0.26em 0 0.12em; transform: translateX(0.32em) rotate(-5deg); }
+  .datos { list-style: none; margin: 0; padding: 0; }
+  .datos li { display: grid; grid-template-columns: 110px 1fr; gap: 12px; padding: 12px 0; border-top: 1px solid rgba(255,255,255,0.08); font-size: 14px; color: var(--texto); }
+  .datos li:last-child { border-bottom: 1px solid rgba(255,255,255,0.08); }
+  .datos b { font-family: 'Cormorant Garamond', serif; font-weight: 600; font-size: 11px; letter-spacing: 0.26em; text-transform: uppercase; color: var(--texto-suave); align-self: center; }
+  .acciones { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 20px; }
+  .boton { display: inline-flex; align-items: center; gap: 10px; padding: 13px 20px; border-radius: 999px; font: 500 13px/1 'Barlow', sans-serif; letter-spacing: .08em; text-transform: uppercase; text-decoration: none; transition: transform .25s, box-shadow .25s, background .25s; }
+  .boton svg { width: 18px; height: 18px; }
+  .boton.principal { color: #111; background: linear-gradient(180deg, #f3ecda, #cfc4a6); box-shadow: inset 0 1px 0 rgba(255,255,255,0.8), 0 10px 26px rgba(0,0,0,0.5); }
+  .boton.secundario { color: var(--texto); border: 1px solid rgba(255,255,255,0.22); background: rgba(255,255,255,0.03); }
+  .boton:hover { transform: translateY(-2px); }
+  .boton.secundario:hover { background: rgba(255,255,255,0.08); }
+  .pie { display: flex; flex-direction: column; align-items: center; gap: 14px; padding: 0 16px 40px; color: var(--texto-suave); font-size: 12px; text-align: center; }
+  .pie img { width: 150px; height: auto; opacity: .9; }
+  .pie .redes-pie { display: flex; gap: 6px; }
+  .pie .redes-pie a { display: grid; place-items: center; width: 38px; height: 38px; color: var(--texto-suave); border-radius: 50%; transition: color .2s, background .2s; }
+  .pie .redes-pie a:hover { color: var(--texto); background: rgba(255,255,255,0.06); }
+  .pie svg { width: 19px; height: 19px; }
+  @media (max-width: 760px) {
+    .escena-contacto { grid-template-columns: 1fr; justify-items: center; }
+    .sobre { width: min(340px, 90%); }
+    .contacto .bajada { text-align: center; }
+    .contacto .tarjeta { text-align: center; justify-items: center; }
+    .pedi .esc { margin-left: 0; }
+    .datos { width: 100%; text-align: left; }
+    .datos li { grid-template-columns: 96px 1fr; }
+    .acciones { justify-content: center; }
+    .pie p { max-width: 30ch; line-height: 1.6; }
+  }
+
+  /* ---------- placa de contacto al estilo "Choose offer type": filas con ícono y flecha, grilla de puntos, filo de luz dorado ---------- */
+  /* fondo de museo: salón bordó con boiserie y molduras doradas (ChatGPT), fundido con el negro arriba y abajo */
+  .contacto { min-height: clamp(560px, 56vw, 900px); align-content: start; }
+  .contacto::before { content: ""; position: absolute; inset: 0; z-index: -1; pointer-events: none;
+    background: linear-gradient(to bottom, var(--bg) 0%, rgba(5,5,5,0.55) 16%, rgba(5,5,5,0) 34%, rgba(5,5,5,0) 78%, var(--bg) 100%),
+                linear-gradient(to right, rgba(5,5,5,0.35), transparent 20%, transparent 80%, rgba(5,5,5,0.35)),
+                url(assets/salon.webp) center 62% / cover no-repeat; }
+  .contacto .escena-contacto { grid-template-columns: 1fr minmax(0, 470px); margin-top: clamp(20px, 6vw, 110px); }
+  .contacto .sobre { visibility: hidden; }
+  @media (max-width: 760px) {
+    .contacto { min-height: 0; }
+    .contacto::before { background: none; }
+    .contacto .escena-contacto { grid-template-columns: 1fr; margin-top: 0; }
+    .contacto .sobre { visibility: visible; width: 100%; aspect-ratio: 4 / 5; object-fit: cover; object-position: 22% center;
+      -webkit-mask: linear-gradient(to bottom, transparent, #000 14%, #000 80%, transparent); mask: linear-gradient(to bottom, transparent, #000 14%, #000 80%, transparent); }
+  }
+  .contacto { isolation: isolate; overflow-x: clip; }
+  .oferta { position: relative; display: grid; gap: 12px; text-align: left; padding: clamp(26px, 3.4vw, 40px); border-radius: clamp(26px, 3vw, 36px);
+    background: linear-gradient(180deg, #161616, #0f0f0f);
+    box-shadow: inset 0 0 0 1px rgba(255,255,255,0.07), inset 0 1px 0 rgba(255,255,255,0.08), 0 40px 90px rgba(0,0,0,0.7); overflow: hidden; }
+  .oferta::before { content: ""; position: absolute; inset: 0; border-radius: inherit; pointer-events: none;
+    background: linear-gradient(90deg, transparent 18%, rgba(230,196,120,0.75) 30%, transparent 44%) top / 100% 1px no-repeat,
+                linear-gradient(180deg, transparent 22%, rgba(230,196,120,0.6) 52%, transparent 86%) left / 1px 100% no-repeat,
+                radial-gradient(ellipse 30% 40% at 0% 55%, rgba(230,196,120,0.10), transparent 70%); }
+  .oferta-cab { margin-bottom: 8px; }
+  /* título de la sección con la misma letra que "Los cuadros" */
+  .titulo-pedido { margin: 0 0 clamp(10px, 2vw, 24px); }
+  .oferta-cab h2 { margin: 0; font: 600 clamp(24px, 2.4vw, 30px)/1.15 'Inter', sans-serif; color: #f2efe8; letter-spacing: -0.01em; }
+  .oferta-cab p { margin: 6px 0 0; font-size: 15px; color: var(--texto-suave); }
+  .fila { display: grid; grid-template-columns: 52px 1fr 48px; align-items: center; gap: 16px; padding: 6px 0; color: inherit; text-decoration: none; }
+  .fila .ico { display: grid; place-items: center; width: 52px; height: 52px; border-radius: 14px; color: #e9c983; background: rgba(230,196,120,0.10); box-shadow: inset 0 0 0 1px rgba(230,196,120,0.16); }
+  .fila .ico svg { width: 22px; height: 22px; }
+  .fila .txt b { display: block; font: 600 16px/1.3 'Inter', sans-serif; color: #f2efe8; }
+  .fila .txt small { display: block; font-size: 14px; color: var(--texto-suave); }
+  .fila .flecha { display: grid; place-items: center; width: 48px; height: 48px; border-radius: 14px; font-size: 18px; color: #f2efe8; box-shadow: inset 0 0 0 1px rgba(255,255,255,0.14); background: rgba(255,255,255,0.02); transition: background .25s, transform .25s; }
+  .fila:hover .flecha { background: rgba(230,196,120,0.16); transform: translateX(3px); }
+  .chips { list-style: none; margin: 10px 0 0; padding: 0; display: flex; flex-wrap: wrap; gap: 8px; }
+  .chips li { padding: 9px 14px; border-radius: 999px; font-size: 12.5px; color: var(--texto); box-shadow: inset 0 0 0 1px rgba(255,255,255,0.12); background: rgba(255,255,255,0.02); }
+
+  /* lo que sigue de la página (contacto, por armar) */
+  main { position: relative; z-index: 3; }
+
+
+  @media (max-width: 700px) {
+    .hero { height: clamp(270px, 38svh, 340px); }
+    .vidrio { width: calc(100% - 32px); height: 88%; }
+    .menu { justify-content: center; gap: 22px; }
+    .menu a { font-size: 12px; }
+    .logo { width: calc(100vw - 72px); }
+    .redes { justify-content: center; }
+    .recurso figcaption { font-size: 11px; }
+  }</style>
+</head>
+<body>
+<div class="portada">
+<video class="lluvia" muted loop playsinline autoplay preload="auto" aria-hidden="true"></video>
+<header class="hero halo">
+  <div class="vidrio cristal">
+    <canvas class="copia-lluvia" aria-hidden="true"></canvas>
+    <nav class="menu" aria-label="Principal">
+      <a href="#cuadros">Cuadros</a>
+      <a href="#como">Cómo se hacen</a>
+      <a href="#contacto">Contacto</a>
+    </nav>
+    <div class="centro">
+      <h1>Marco Bravo — cuadros 3D</h1>
+      <div class="logo"><img src="assets/logo.png" alt="Marco Bravo" width="1606" height="564"><span class="brillo" aria-hidden="true"></span></div>
+    </div>
+    <div class="redes">
+      <a href="https://www.instagram.com/marcobravo.ba/" target="_blank" rel="noopener" aria-label="Instagram de Marco Bravo">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4.2"/><circle cx="17.3" cy="6.7" r="0.9" fill="currentColor" stroke="none"/></svg>
+      </a>
+    </div>
+  </div>
+</header>
+</div>
+<div class="colgantes">
+<img class="anzuelo izq" src="assets/anzuelo.webp" alt="" aria-hidden="true" loading="lazy" width="340" height="1265">
+<img class="anzuelo der" src="assets/anzuelo.webp" alt="" aria-hidden="true" loading="lazy" width="340" height="1265">
+<section class="elementos" id="como">
+  <p class="rotulo aparece">Lo que va adentro</p>
+  <div class="recursos vitrinas">
+    <figure class="recurso vitrina aparece"><div class="vidrio-v"><div class="foto"><img src="assets/recurso-carta.jpg" alt="Carta cromada" loading="lazy" width="736" height="1104"></div></div><figcaption>Cartas cromadas</figcaption></figure>
+    <figure class="recurso vitrina aparece"><div class="vidrio-v"><div class="foto"><img src="assets/recurso-lingotes.jpg" alt="Lingotes de oro en bolsa" loading="lazy" width="736" height="1104"></div></div><figcaption>Lingotes de oro</figcaption></figure>
+    <figure class="recurso vitrina aparece"><div class="vidrio-v"><div class="foto"><img src="assets/recurso-fajos.jpg" alt="Fajos de dólares en bolsa" loading="lazy" width="736" height="1104"></div></div><figcaption>Fajos de dólares</figcaption></figure>
+    <figure class="recurso vitrina aparece"><div class="vidrio-v"><div class="foto"><img src="assets/recurso-enrollado.jpg" alt="Billete de cien dólares enrollado" loading="lazy" width="736" height="1308"></div></div><figcaption>Billetes enrollados</figcaption></figure>
+  </div>
+</section>
+<section class="nosotros">
+  <div class="halo aparece">
+    <div class="tarjeta cristal">
+      <h2 class="lema lema-oro"><img src="assets/lema-oro.webp?v=2" alt="Oro, dinero y poder" width="1000" height="604"></h2>
+      <p class="bajada">Arte con carácter</p>
+      <p class="firma">Marco Bravo · Cuadros 3D</p>
+    </div>
+  </div>
+</section>
+</div>
+<main id="cuadros">
+  <section class="portafolio" aria-labelledby="titulo-cuadros">
+    <img class="tiro t1" src="assets/agujero-1.webp" alt="" aria-hidden="true" loading="lazy" width="560" height="560">
+    <img class="tiro t2" src="assets/agujero-2.webp" alt="" aria-hidden="true" loading="lazy" width="560" height="560">
+    <img class="tiro t3" src="assets/agujero-3.webp" alt="" aria-hidden="true" loading="lazy" width="560" height="560">
+    <img class="tiro t4" src="assets/agujero-2.webp" alt="" aria-hidden="true" loading="lazy" width="560" height="560">
+    <img class="tiro t5" src="assets/agujero-1.webp" alt="" aria-hidden="true" loading="lazy" width="560" height="560">
+    <img class="tiro t7" src="assets/agujero-1.webp" alt="" aria-hidden="true" loading="lazy" width="560" height="560">
+    <div class="encabezado aparece">
+      <img class="figura" src="assets/figura.webp" alt="" aria-hidden="true" loading="lazy" width="736" height="720">
+      <h2 class="titulo-cuadros" id="titulo-cuadros">Los cuadros<small>Hechos a mano en Buenos Aires</small></h2>
+    </div>
+    <div class="cuadros">
+      <figure class="cuadro aparece"><div class="pantalla"><video src="assets/cuadro-1.mp4" poster="assets/cuadro-1.jpg" muted loop playsinline preload="none" aria-label="Cuadro 3D con fajos de dólares, billete de 100 y llave de auto"></video></div><figcaption>Fajos y llave</figcaption></figure>
+      <figure class="cuadro aparece"><div class="pantalla"><video src="assets/cuadro-2.mp4" poster="assets/cuadro-2.jpg" muted loop playsinline preload="none" aria-label="Cuadro 3D con cartas doradas, dos pistolas réplica y billete dorado"></video></div><figcaption>Póker dorado</figcaption></figure>
+      <figure class="cuadro aparece"><div class="pantalla"><video src="assets/cuadro-3.mp4" poster="assets/cuadro-3.jpg" muted loop playsinline preload="none" aria-label="Cuadro 3D con escalera real, pistolas réplica doradas, billete y fichas"></video></div><figcaption>Escalera real</figcaption></figure>
+      <figure class="cuadro aparece"><div class="pantalla"><video src="assets/cuadro-4.mp4" poster="assets/cuadro-4.jpg" muted loop playsinline preload="none" aria-label="Cuadro 3D con moneda, billete dorado y dos pistolas réplica"></video></div><figcaption>Oro, dinero y poder</figcaption></figure>
+    </div>
+  </section>
+</main>
+
+<section class="contacto" id="contacto" aria-labelledby="titulo-contacto">
+  <p class="titulo-cuadros titulo-pedido aparece">Hacé tu pedido</p>
+  <div class="escena-contacto">
+  <img class="sobre aparece" src="assets/salon.webp" alt="Mano cromada sosteniendo un sobre negro con la leyenda Pedí el tuyo y sello dorado MB, en un salón de boiserie bordó con molduras doradas" loading="lazy" width="1672" height="941">
+  <div class="halo aparece">
+    <div class="oferta">
+      <div class="oferta-cab">
+        <h2 id="titulo-contacto">Pedí el tuyo</h2>
+        <p>Pedidos y consultas por mensaje privado</p>
+      </div>
+      <!-- FALTA: número de WhatsApp de Marco Bravo. Reemplazar NUMERO por 549 + característica + número, sin espacios. -->
+      <a class="fila" href="https://wa.me/NUMERO" target="_blank" rel="noopener">
+        <span class="ico"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2zm0 18.2a8.2 8.2 0 0 1-4.2-1.2l-.3-.2-3 .8.8-2.9-.2-.3A8.2 8.2 0 1 1 12 20.2zm4.5-6.1c-.2-.1-1.5-.7-1.7-.8s-.4-.1-.6.1-.7.8-.8 1-.3.2-.5.1a6.7 6.7 0 0 1-3.3-2.9c-.3-.4.2-.4.7-1.3.1-.2 0-.3 0-.4l-.8-1.8c-.2-.5-.4-.4-.6-.4h-.5a1 1 0 0 0-.7.3 3 3 0 0 0-.9 2.2 5.2 5.2 0 0 0 1.1 2.7 11.8 11.8 0 0 0 4.5 4c1.7.7 2.3.8 3.2.6.5-.1 1.5-.6 1.7-1.2s.2-1.1.2-1.2-.2-.2-.5-.3z"/></svg></span>
+        <span class="txt"><b>WhatsApp</b><small>Pedidos por WhatsApp</small></span>
+        <span class="flecha" aria-hidden="true">→</span>
+      </a>
+      <a class="fila" href="https://ig.me/m/marcobravo.ba" target="_blank" rel="noopener">
+        <span class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4.2"/><circle cx="17.3" cy="6.7" r="0.9" fill="currentColor" stroke="none"/></svg></span>
+        <span class="txt"><b>Instagram</b><small>Mensaje a @marcobravo.ba</small></span>
+        <span class="flecha" aria-hidden="true">→</span>
+      </a>
+      <ul class="chips">
+        <li>20×30 · 40×30 · 50×40</li>
+        <li>Envío gratis en CABA</li>
+        <li>Pago al recibir</li>
+        <li>Entrega inmediata en modelos disponibles</li>
+      </ul>
+    </div>
+    </div>
+  </div>
+</section>
+
+<footer class="pie">
+  <img src="assets/logo.png" alt="Marco Bravo" loading="lazy">
+  <div class="redes-pie">
+    <a href="https://www.instagram.com/marcobravo.ba/" target="_blank" rel="noopener" aria-label="Instagram"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4.2"/><circle cx="17.3" cy="6.7" r="0.9" fill="currentColor" stroke="none"/></svg></a>
+    <a href="https://www.facebook.com/1484878561365127" target="_blank" rel="noopener" aria-label="Facebook"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M13.5 21v-7.5h2.5l.4-3h-2.9V8.6c0-.9.3-1.5 1.5-1.5h1.5V4.4a20 20 0 0 0-2.2-.1c-2.2 0-3.7 1.3-3.7 3.8v2.4H8.1v3h2.5V21z"/></svg></a>
+    <a href="https://www.threads.com/@marcobravo.ba" target="_blank" rel="noopener" aria-label="Threads"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M16.5 11.2c-.3-2.4-1.9-3.7-4.3-3.7-2.6 0-4 1.8-4 4.6 0 3.1 1.6 5 4.4 5 2.2 0 3.6-1.2 3.6-3 0-1.6-1.2-2.5-3.1-2.5-1.6 0-2.6.8-2.6 1.9 0 1 .8 1.6 1.9 1.6 2.6 0 3.6-2.3 3.6-4.6 0-3.9-2.6-6.4-6.2-6.4C6 4.1 3.6 7 3.6 12s2.5 7.9 7.9 7.9c3.6 0 6-1.6 6.8-4.4"/></svg></a>
+  </div>
+  <p>Buenos Aires · Cuadros 3D hechos a mano · © 2026 Marco Bravo</p>
+</footer>
+
+<script>
+(() => {
+  const hero = document.querySelector('.portada');
+  const video = document.querySelector('.lluvia');
+  const logo = document.querySelector('.logo');
+  const banda = document.querySelector('.brillo');
+  const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+  // video vertical para celular, apaisado para compu (el loop dura 24 s y vuelve al mismo cuadro)
+  const vertical = hero.clientWidth / hero.clientHeight < 1;
+  const base = vertical ? 'assets/lluvia-cel' : 'assets/lluvia-compu';
+  video.poster = base + '.jpg';
+  video.src = base + '.mp4';
+  if (reduce) { video.removeAttribute('autoplay'); video.pause(); }
+
+
+  // copia borrosa del video dentro de la placa: se dibuja chiquita (1/6) con desenfoque y el navegador la agranda
+  const placa = document.querySelector('.hero .cristal');
+  const lienzo = placa && placa.querySelector('.copia-lluvia');
+  if (lienzo) {
+    const ctx = lienzo.getContext('2d');
+    const conFiltro = 'filter' in ctx;
+    const FACTOR = conFiltro ? 6 : 12, M = 4;
+    let src = null;
+    const dibujar = () => {
+      if (!src || video.readyState < 2) return;
+      ctx.drawImage(video, src[0], src[1], src[2], src[3], -M, -M, lienzo.width + 2 * M, lienzo.height + 2 * M);
+    };
+    const medidas = () => {
+      if (!video.videoWidth) return;
+      const e = video.getBoundingClientRect(), p = placa.getBoundingClientRect();
+      const s = Math.max(e.width / video.videoWidth, e.height / video.videoHeight);
+      const ox = e.left + (e.width - video.videoWidth * s) / 2, oy = e.top + (e.height - video.videoHeight * s) / 2;
+      lienzo.width = Math.max(8, Math.round(p.width / FACTOR)); lienzo.height = Math.max(8, Math.round(p.height / FACTOR));
+      const sw = p.width / s, sh = p.height / s, k = sw / lienzo.width;
+      src = [(p.left - ox) / s - M * k, (p.top - oy) / s - M * k, sw + 2 * M * k, sh + 2 * M * k];
+      if (conFiltro) ctx.filter = 'blur(' + (18 / FACTOR).toFixed(1) + 'px) saturate(1.4) brightness(0.92)';
+      dibujar();
+    };
+    const listo = () => { medidas(); placa.classList.add('con-copia'); };
+    if (video.readyState >= 2) listo(); else video.addEventListener('loadeddata', listo, { once: true });
+    video.addEventListener('seeked', dibujar);
+    addEventListener('resize', medidas);
+    if ('requestVideoFrameCallback' in HTMLVideoElement.prototype) {
+      const cuadro = () => { dibujar(); video.requestVideoFrameCallback(cuadro); };
+      video.requestVideoFrameCallback(cuadro);
+    } else {
+      const loop = () => { if (!video.paused) dibujar(); requestAnimationFrame(loop); };
+      requestAnimationFrame(loop);
+    }
+  }
+
+  // se pausa cuando el header no se ve
+  new IntersectionObserver(([e]) => {
+    if (reduce) return;
+    e.isIntersecting ? video.play().catch(() => {}) : video.pause();
+  }).observe(hero);
+
+  // destello del logo cada 6 s (1,8 s de barrido), atado al tiempo del video:
+  // así coincide con la luz que barre los billetes dentro del video
+  if (!reduce) {
+    // la banda (::before) se mueve con la variable --x: de -120% a +120% durante el barrido
+    let ultimo = '';
+    const tick = () => {
+      const p = (video.currentTime % 6) / 1.8;
+      const x = p <= 1 ? (-120 + p * 240).toFixed(1) + '%' : '-120%';
+      if (x !== ultimo) { banda.style.setProperty('--x', x); banda.style.display = p <= 1 ? '' : 'none'; ultimo = x; }
+      requestAnimationFrame(tick);
+    };
+    requestAnimationFrame(tick);
+  }
+
+  // aparición escalonada de los textos y los recursos al llegar con el scroll
+  const obs = new IntersectionObserver(entries => {
+    for (const e of entries) {
+      if (!e.isIntersecting) continue;
+      const hermanos = [...e.target.parentElement.querySelectorAll(':scope > .aparece')];
+      e.target.style.transitionDelay = (Math.max(0, hermanos.indexOf(e.target)) * 0.14) + 's';
+      e.target.classList.add('visto');
+      obs.unobserve(e.target);
+    }
+  }, { threshold: 0.2 });
+  document.querySelectorAll('.aparece').forEach(el => obs.observe(el));
+
+  // leve inclinación del logo con el mouse
+  hero.addEventListener('pointermove', e => {
+    const r = hero.getBoundingClientRect();
+    const x = (e.clientX - r.left) / r.width * 2 - 1, y = (e.clientY - r.top) / r.height * 2 - 1;
+    logo.style.transform = `perspective(900px) rotateY(${(x * 6).toFixed(2)}deg) rotateX(${(-y * 4).toFixed(2)}deg)`;
+  });
+  hero.addEventListener('pointerleave', () => { logo.style.transform = ''; });
+})();
+  // cuadros del portafolio: cada video corre solo mientras se ve
+  const vidCuadros = document.querySelectorAll('.cuadro video');
+  if (!matchMedia('(prefers-reduced-motion: reduce)').matches) {
+    const ioC = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) e.target.play().catch(() => {}); else e.target.pause(); }), { threshold: 0.35 });
+    vidCuadros.forEach(v => ioC.observe(v));
+  }
+  // mientras los videos del portafolio están en pantalla, los anzuelos quedan quietos (la hamaca les quitaba la mitad de los cuadros)
+  const colg = document.querySelector('.colgantes'), grilla = document.querySelector('.cuadros');
+  if (colg && grilla) new IntersectionObserver(([e]) => colg.classList.toggle('quietos', e.isIntersecting), { threshold: 0.15 }).observe(grilla);
+</script>
+</body>
+</html>
