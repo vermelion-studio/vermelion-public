@@ -31,7 +31,7 @@
 <div class="vrm-centro"><a href="#inicio" aria-current="location">Inicio</a>
 <a href="#servicios">Servicios</a>
 <a href="#trabajos">Proyectos<sup>(03)</sup></a></div>
-<div class="vrm-right"><a href="#contacto"><span>[</span> Contacto <span>]</span></a>
+<div class="vrm-right"><a href="https://wa.me/5491154704701?text=Hola%2C%20tengo%20algo%20en%20mente." target="_blank" rel="noopener"><span>[</span> Contacto <span>]</span></a>
 <a href="https://wa.me/5491154704701?text=Hola%2C%20tengo%20algo%20en%20mente." target="_blank" rel="noopener" class="vrm-wa" aria-label="WhatsApp"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><path d="M3 21l1.4-5A9.5 9.5 0 1 1 8 20Z"/><path fill="currentColor" stroke="none" d="M8 6.7q1-.5 1.5.5l1 2q.3.6-.9 1.8 1 2.3 3.9 3.5l1.3-1.5 2.8 1.4q.5 2-2 2.8Q11 17 7.8 12 5.5 8.5 8 6.7"/></svg></a></div>
 </nav></header>
 
@@ -87,11 +87,11 @@ aside,.cta{font-size:clamp(14px,1.22vw,23px)}
 
 #s1 figure{inset:auto auto 0 0;width:min(53vw,96svh);aspect-ratio:1;height:auto;overflow:hidden;mask-image:linear-gradient(to right,black 86%,transparent)}
 #s1 figure img{position:absolute;inset:-14% 0 auto;width:100%;height:auto;mask-image:linear-gradient(transparent 11.5%,black 16%,black 87%,transparent 92%)}
-#s2 figure{inset:5% 0 0}#s2 figure img{object-fit:contain;object-position:right bottom;mask-image:linear-gradient(black 87%,transparent)}
-#s2 h2{left:5%;top:18%;font-size:7.5vw}#s2 p{left:10%;top:52%;font-size:2vw}#s2 aside{left:5%;top:68%;width:26%}#s2 .cta{left:21%;right:auto;top:81%}
+#s2 figure{inset:9% 5% 15% auto;width:min(83%,135svh);container-type:size;transform-origin:right bottom}#s2 figure :is(img,canvas){clip-path:inset(0 0 0 max(40.55%,100% - 105.64cqh))}#s2 figure img{object-fit:contain;object-position:right bottom;mask-image:linear-gradient(black 87%,transparent)}
+#s2 h2{left:5%;top:23%;font-size:7.5vw;white-space:nowrap;width:max-content;transform:scaleX(.8);transform-origin:left}#s2 p{left:10%;top:52%;font-size:2vw}#s2 aside{left:5%;top:68%;width:26%}#s2 .cta{left:21%;right:auto;top:81%}
 @media(max-width:800px),(max-aspect-ratio:6/5){
 #s1 figure{width:min(100vw,46svh);inset:20% auto auto 0}
-#s2 figure{inset:23% 0 36% 0}#s2 figure img{object-fit:cover;object-position:right center}
+#s2 figure :is(img,canvas){clip-path:inset(0 0 0 min(40.55%,100% - 105.64cqh))}#s2 figure{inset:22% 8% 41% auto;width:92%;transform-origin:right center}#s2 figure img{object-fit:cover;object-position:right center}
 #s2 h2{top:11%;font-size:min(11vw,9svh)}#s2 p{top:66%;left:14%;font-size:min(5.8vw,29px)}#s2 aside{top:78%;left:6%;width:75%}#s2 .cta{top:88%;right:7%;left:auto}}
 
 :host{--mono:clamp(16px,1.32vw,22px)}
@@ -112,12 +112,14 @@ section .cta:hover,section .cta:hover span{color:white}
 figure{transform:scale(.95);transform-origin:right center}#s1 figure{transform-origin:left center}
 html.lenis,html.lenis :host{height:auto}html.lenis{scroll-behavior:auto!important}
 :host(.live) section{height:max(100svh,640px)}
-@media(max-width:800px),(max-aspect-ratio:6/5){:host(.live) section{height:max(100svh,740px)}}
+:host(.live) :is(#s1,#s2){margin-top:clamp(-48px,-5.85svh,-32px)}
+:host(.live) #s2{margin-top:clamp(-124px,-15svh,-84px)}
+@media(max-width:800px),(max-aspect-ratio:6/5){:host(.live) section{height:max(100svh,740px)}:host(.live) :is(#s1,#s2){margin-top:-24px}:host(.live) #s2{margin-top:-60px}}
 canvas{position:absolute;display:block}
 :host(.live) figure img{visibility:hidden}
-:host{display:block;position:relative;isolation:isolate}header{position:sticky;top:3svh;margin:0 3%;height:0;transform:translateY(20px)}aside .firma{font:italic 400 1em Georgia,serif;color:#fff2dd;-webkit-text-stroke:0}
+:host{display:block;position:relative;isolation:isolate}header{position:sticky;top:3svh;margin:0 3%;height:0;transform:translateY(20px)}article:focus-within{opacity:1!important}aside .firma{font:italic 400 1em Georgia,serif;color:#fff2dd;-webkit-text-stroke:0}
 @media(min-width:801px) and (min-aspect-ratio:6/5){
-#s0 p{width:31vw;left:10%}#s1 p{width:36vw;left:58%;top:43%}#s2 p{width:34vw;top:50%}
+#s0 p{width:31vw;left:10%}#s1 p{width:36vw;left:58%;top:43%}#s2 p{width:35vw;top:44%;left:12%}#s2 aside{left:8%;top:63%}#s2 .cta{left:27%;top:81%}
 section p{white-space:normal;text-wrap:balance}
 }
 @media(max-width:800px),(max-aspect-ratio:6/5){
@@ -126,7 +128,9 @@ section p{white-space:normal;text-wrap:balance}
 section p{line-height:1.09!important}
 }
 
-header{top:max(46px,5svh);transform:translateY(16px)} </style><header><a class="mark" href="#s0" aria-label="Vermelion, inicio de servicios"><img src="cauce/arte-1.png" alt=""></a><small>Servicios</small><nav><a href="#s0" aria-label="rebranding" >01</a><a href="#s1" aria-label="automatización" >02</a><a href="#s2" aria-label="software y apps" >03</a></nav><a href="https://vermelion.com.ar/">Estudio ↗</a></header><div><section id="s0"><figure><img alt="Una mano azul toca una estrella." src="cauce/arte-2.png"></figure><article><h2>rebranding</h2><p>Trabajamos sobre la identidad visual, verbal y conceptual de tu marca.</p><aside>SEGUÍS SIENDO VOS. ¿NO?&nbsp; <i class="firma">V.</i></aside><a class="cta" href="https://wa.me/5491154704701?text=Hola%2C%20me%20interesa%20rebranding.%20%C2%BFPodemos%20hablar%3F">Hablemos <span>↗</span></a></article></section><section id="s1"><figure><img alt="El humanoide toca la mano que sale del monitor." src="cauce/arte-3.png"></figure><article><h2>automatización</h2><p>Hay cosas que una máquina puede hacer por vos. Diseñamos los procesos, las integraciones y los agentes que lo hacen posible.</p><aside>¿QUIÉN TRABAJA PARA QUIÉN?&nbsp; <i class="firma">V.</i></aside><a class="cta" href="https://wa.me/5491154704701?text=Hola%2C%20me%20interesa%20automatizaci%C3%B3n.%20%C2%BFPodemos%20hablar%3F">Hablemos <span>↗</span></a></article></section><section id="s2"><figure><img alt="Una figura frente a la puerta roja de una escalera imposible." src="cauce/arte-4.png"></figure><article><h2>software<br><em>y apps</em></h2><p>Convertimos ideas en productos digitales. Diseñamos las interfaces y programamos todo lo que sucede detrás.</p><aside>INCLUSO EL SILENCIO FUE DISEÑADO.&nbsp; <i class="firma">V.</i></aside><a class="cta" href="https://wa.me/5491154704701?text=Hola%2C%20me%20interesa%20software%20y%20apps.%20%C2%BFPodemos%20hablar%3F">Hablemos <span>↗</span></a></article><footer><img class="brand" alt="VERMELION" src="cauce/arte-5.png"><a href="#inicio">volver arriba ↑</a></footer></section></div></template></div>
+header{top:max(46px,5svh);transform:translateY(16px)}
+:host(:not(.live)) #s0 img{mask-image:linear-gradient(black 79%,transparent 99%)}
+</style><header><a class="mark" href="#s0" aria-label="Vermelion, inicio de servicios"><img src="cauce/arte-1.png" alt=""></a><small>Servicios</small><nav><a href="#s0" aria-label="rebranding" >01</a><a href="#s1" aria-label="automatización" >02</a><a href="#s2" aria-label="software y apps" >03</a></nav><a href="https://vermelion.com.ar/">Estudio ↗</a></header><div><section id="s0"><figure><img alt="Una mano azul toca una estrella." src="cauce/arte-2.png"></figure><article><h2>rebranding</h2><p>Trabajamos sobre la identidad visual, verbal y conceptual de tu marca.</p><aside>SEGUÍS SIENDO VOS. ¿NO?&nbsp; <i class="firma">V.</i></aside><a class="cta" href="https://wa.me/5491154704701?text=Hola%2C%20me%20interesa%20rebranding.%20%C2%BFPodemos%20hablar%3F">Hablemos <span>↗</span></a></article></section><section id="s1"><figure><img alt="El humanoide toca la mano que sale del monitor." src="cauce/arte-3.png"></figure><article><h2>automatización</h2><p>Hay cosas que una máquina puede hacer por vos. Diseñamos los procesos, las integraciones y los agentes que lo hacen posible.</p><aside>¿QUIÉN TRABAJA PARA QUIÉN?&nbsp; <i class="firma">V.</i></aside><a class="cta" href="https://wa.me/5491154704701?text=Hola%2C%20me%20interesa%20automatizaci%C3%B3n.%20%C2%BFPodemos%20hablar%3F">Hablemos <span>↗</span></a></article></section><section id="s2"><figure><img alt="Una figura frente a la puerta roja de una escalera imposible." src="cauce/arte-4.png"></figure><article><h2>software y apps</h2><p>Convertimos ideas en productos digitales. Diseñamos las interfaces y programamos todo lo que sucede detrás.</p><aside>INCLUSO EL SILENCIO FUE DISEÑADO.&nbsp; <i class="firma">V.</i></aside><a class="cta" href="https://wa.me/5491154704701?text=Hola%2C%20me%20interesa%20software%20y%20apps.%20%C2%BFPodemos%20hablar%3F">Hablemos <span>↗</span></a></article><footer><img class="brand" alt="VERMELION" src="cauce/arte-5.png"><a href="#inicio">volver arriba ↑</a></footer></section></div></template></div>
 <section class="proyectos" id="trabajos">
   <div class="p-cabeza">
     <div class="p-titulos">
@@ -155,28 +159,15 @@ header{top:max(46px,5svh);transform:translateY(16px)} </style><header><a class="
   </div>
   <div class="p-cursor" aria-hidden="true"><span>VER ↗</span></div>
 </section>
-
-
-
-
-<section class="contacto" id="contacto">
-  <h2>Si no te gusta, no pagás</h2>
-  <div class="rompe" aria-hidden="true">
-    <span class="letras"><b>VERME</b><b>LION</b></span>
-    <div class="tel"><img src="piezas/t-12.webp" width="900" height="900" alt=""><canvas id="tc" width="900" height="900"></canvas></div>
-  </div>
-  <a class="boton" href="https://wa.me/5491154704701?text=Hola%2C%20quiero%20mi%20demo" target="_blank" rel="noopener" data-demo>Quiero mi demo</a>
-  <footer><span>VERMELION STUDIO.</span><span>General San Martín, Buenos Aires</span></footer>
-</section>
 </main>
 
-<div class="marcha" aria-hidden="true"><span>01</span><i><b></b></i><span>04</span></div>
+<div class="marcha" aria-hidden="true"><span>01</span><i><b></b></i><span>03</span></div>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true"><filter id="agua" x="-5%" y="0" width="110%" height="100%"><feTurbulence type="fractalNoise" baseFrequency=".006 .085" numOctaves="2" seed="4"/><feDisplacementMap in="SourceGraphic" scale="34" xChannelSelector="R" yChannelSelector="G"/></filter></svg>
 <script src="cauce/gsap.min.js"></script>
 <script src="cauce/ScrollTrigger.min.js"></script>
 <script src="cauce/SplitText.min.js"></script>
 <script src="cauce/lenis.min.js"></script>
-<script src="app.js?v=47"></script>
-<script src="cauce/escenas.js?v=53"></script>
+<script src="app.js?v=48"></script>
+<script src="cauce/escenas.js?v=62"></script>
 <script src="cauce/caudal.js"></script></body>
 </html>

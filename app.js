@@ -92,28 +92,15 @@ new IntersectionObserver(e => { enVista = e[0].isIntersecting; arranca(); }).obs
 let rz; addEventListener('resize', () => { clearTimeout(rz); rz = setTimeout(medir, 120); });
 document.fonts?.ready.then(medir); arranca();
 
-/* ---------- Piezas 3D: giran apenas con el mouse (o con el scroll en el celular) ---------- */
-function pieza(canvas, pre, N, base, pinta) {
-  const x = pinta ? null : canvas.getContext('2d'), f = []; let pos = base, meta = base, ult = -1, ve = false, anda = false;
-  pinta = pinta || (img => { x.clearRect(0, 0, canvas.width, canvas.height); x.drawImage(img, 0, 0, canvas.width, canvas.height); canvas.previousElementSibling.style.visibility = 'hidden'; });
-  const cargar = () => { if (f.length || quieto) return; for (let i = 0; i < N; i++) { const g = new Image(); g.decoding = 'async'; g.src = `piezas/${pre}-${dos(i)}.webp`; f.push(g); } };
-  const paso = () => {
-    pos += (meta - pos) * .07; const i = Math.round(pos);
-    if (i !== ult && f[i]?.complete && f[i].naturalWidth) { pinta(f[i]); ult = i; }
-    if (ve && Math.abs(meta - pos) > .02) requestAnimationFrame(paso); else anda = false;
-  };
-  new IntersectionObserver(e => { ve = e[0].isIntersecting; if (ve) cargar(); }, { rootMargin: '30%' }).observe(canvas);
-  return v => { if (quieto || !ve) return; meta = Math.max(0, Math.min(N - 1, v * (N - 1))); if (!anda) { anda = true; requestAnimationFrame(paso); } };
-}
-const gv = v => vi && vi.style.setProperty('--g', v.toFixed(3)), gt = pieza($('#tc'), 't', 25, 12);
-if (!toca) addEventListener('pointermove', e => { const u = e.clientX / innerWidth; gv(1 - u); gt(u); }, { passive: true });
+const gv = v => vi && vi.style.setProperty('--g', v.toFixed(3));
+if (!toca) addEventListener('pointermove', e => { const u = e.clientX / innerWidth; gv(1 - u); }, { passive: true });
 
-/* ---------- Avance 01 a 03 y giro por scroll en el celular ---------- */
-const barra = $('.marcha b'), con = $('#contacto'); let pide = false;
+/* ---------- Avance 01 a 03 ---------- */
+const barra = $('.marcha b'); let pide = false;
 const alMover = () => {
   pide = false; const tope = document.documentElement.scrollHeight - innerHeight, p = tope > 0 ? scrollY / tope : 0;
   barra.style.transform = `scaleX(${.333 + .667 * p})`;
-  if (toca) { gv(.38 + scrollY / innerHeight * .6); const r = con.getBoundingClientRect(); gt(1 - (r.top + r.height / 2) / innerHeight); }
+  if (toca) { gv(.38 + scrollY / innerHeight * .6); }
 };
 addEventListener('scroll', () => { if (!pide) { pide = true; requestAnimationFrame(alMover); } }, { passive: true }); alMover();
 
@@ -133,10 +120,7 @@ $$('.panel').forEach(o => {
   o.addEventListener('prender', prende); o.addEventListener('apagar', apaga);
   o.addEventListener('focus', () => { if (o.matches(':focus-visible')) prende(); }); o.addEventListener('blur', apaga);
 });
-// El origen de la visita (?ref=ig1, utm_content o utm_source) va en el mensaje de WhatsApp: así se sabe qué aviso o publicación funcionó. Sin cookies.
-const par = new URLSearchParams(location.search);
-const origen = (par.get('ref') || par.get('utm_content') || par.get('utm_source') || 'web').replace(/[^\w-]/g, '').slice(0, 40) || 'web';
-$$('[data-demo]').forEach(a => { a.href = 'https://wa.me/5491154704701?text=' + encodeURIComponent(`Hola, quiero mi demo (ref: ${origen})`); });
+
 /* ---------- Logo: se inclina siguiendo al mouse (o se mece sola en el celular) ---------- */
 {
   const pz = $('.pieza'); let mx = 0, my = 0, tx = 0, ty = 0;
@@ -805,7 +789,7 @@ if (conGsap && !quieto) {
     lenis.on('scroll', ScrollTrigger.update);
     gsap.ticker.add(t => lenis.raf(t * 1000)); gsap.ticker.lagSmoothing(0);
   }
-  const pant = ['.servicios', document.querySelector('.trabajos.horiz') ? null : '.trabajos', '.contacto'].filter(Boolean).map(s => $(s)).filter(Boolean);
+  const pant = ['.servicios', document.querySelector('.trabajos.horiz') ? null : '.trabajos'].filter(Boolean).map(s => $(s)).filter(Boolean);
   const sig = p => { let n = p.nextElementSibling; while (n && n.tagName !== 'SECTION') n = n.nextElementSibling; return n; };
   const fija = () => pant.forEach(p => { p.style.top = Math.min(0, innerHeight - p.offsetHeight) + 'px'; });
   fija(); addEventListener('resize', fija); ScrollTrigger.addEventListener('refresh', fija);
@@ -836,7 +820,7 @@ if (conGsap && !quieto) {
   addEventListener('load', () => { fija(); ScrollTrigger.refresh(); });
 } else {
 {
-  const pant = ['.servicios', document.querySelector('.trabajos.horiz') ? null : '.trabajos', '.contacto'].filter(Boolean).map(s => $(s)).filter(Boolean);
+  const pant = ['.servicios', document.querySelector('.trabajos.horiz') ? null : '.trabajos'].filter(Boolean).map(s => $(s)).filter(Boolean);
   const sig = p => { let n = p.nextElementSibling; while (n && n.tagName !== 'SECTION') n = n.nextElementSibling; return n; };
   const fija = () => pant.forEach(p => { p.style.top = Math.min(0, innerHeight - p.offsetHeight) + 'px'; });
   let pend = false;
