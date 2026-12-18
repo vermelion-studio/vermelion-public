@@ -740,6 +740,16 @@ void main(){
       const pinta = () => { rq = 0; sx(cx); sy(cy); };
       addEventListener('pointermove', e => { cx = e.clientX; cy = e.clientY; if (!rq) rq = requestAnimationFrame(pinta); }, { passive: true });
       items.forEach(it => { it.addEventListener('pointerenter', e => { cx = e.clientX; cy = e.clientY; pinta(); cur.classList.add('is-active'); }); it.addEventListener('pointerleave', () => cur.classList.remove('is-active')); });
+      /* al scrollear sin mover el mouse el navegador no avisa que se salió del proyecto: se mira qué quedó debajo del puntero */
+      let movio = false, bajo = null, rs = 0;
+      addEventListener('pointermove', e => { movio = true; bajo = e.target.closest?.('.p-item') || null; }, { passive: true });
+      const revisa = () => { rs = 0; if (!movio) return;
+        const ahora = document.elementFromPoint(cx, cy)?.closest('.p-item') || null;
+        if (ahora === bajo) return;
+        if (bajo) bajo.dispatchEvent(new Event('mouseleave'));
+        if (ahora) { ahora.dispatchEvent(new Event('mouseenter')); cur.classList.add('is-active'); } else cur.classList.remove('is-active');
+        bajo = ahora; };
+      addEventListener('scroll', () => { if (!rs) rs = requestAnimationFrame(revisa); }, { passive: true });
     }
     /* coordenadas: el número de cada proyecto gira con el scroll (000.00 a 999.99), los decimales parpadean */
     const figs = $$('.p-coord b', sec); let offs = [], pend = false;
