@@ -1,0 +1,40 @@
+.proyectos{--tinta:#ff3818;--berm:var(--tinta);padding-top:16svh}
+.p-cabeza{align-items:center;margin-bottom:clamp(40px,7vw,110px)}
+.p-titulo,.p-nom{font-family:Archivo,"Arial Black",Arial,sans-serif;font-weight:900;font-stretch:125%;font-variation-settings:"wdth" 125;letter-spacing:-.065em;text-transform:lowercase}
+.p-titulo{font-size:min(11.5vw,20svh);line-height:.83;color:var(--tinta)}
+.p-rot,.folio,.p-hint,.p-disclaimer{font:500 clamp(12px,1vw,18px)/1.2 "JetBrains Mono",Consolas,monospace;color:var(--tinta);letter-spacing:-.035em;text-transform:uppercase}
+.p-rot{margin-bottom:2.2em}
+.p-nota{max-width:20ch;color:#faf7f2;font:700 clamp(22px,2.45vw,46px)/1 "Inter Tight",Arial,sans-serif;text-transform:none;letter-spacing:-.04em;margin-top:7%}
+.p-disclaimer{margin:0 0 2.7em;max-width:50ch;color:#c8c5bf;font-size:clamp(11px,.87vw,15px)}
+.p-info{width:100%;gap:1.1vw;align-items:baseline}
+.p-nom{font-size:clamp(19px,2.6vw,56px);line-height:1.06;transition:color .35s}
+.p-hint{margin-left:auto;text-align:right;font-size:clamp(11px,.93vw,16px);white-space:normal}
+.p-barra{padding-top:1em;border-top:1px solid #ff381875}
+.p-item{gap:.88vw}
+.p-item:is(:hover,:focus-visible) .p-nom{color:var(--tinta)}
+.p-visual{transition:clip-path .55s var(--ease);clip-path:inset(0)}
+.p-item:is(:hover,:focus-visible) .p-visual{clip-path:inset(0 1.3%)}
+.p-cursor{width:94px;height:28px}
+.p-cursor span{letter-spacing:0}
+@media(max-width:740px){
+.proyectos{padding-top:12svh}.p-cabeza{align-items:start;margin-bottom:36px}.p-titulo{font-size:16vw}
+.p-nota{margin:1em 0 0 12%;max-width:21ch;font-size:22px}.p-rot{font-size:11px}
+.p-item{width:100%;gap:9px}.p-info{display:grid;grid-template-columns:auto 1fr;gap:7px 12px}.p-hint{grid-column:2;margin:0;text-align:left}.p-nom{font-size:6.3vw}.folio{font-size:12px}
+}
+@media(prefers-reduced-motion:reduce){.p-visual,.p-nom{transition:none}}
+
+.p-titulos{flex:none}.p-titulo{font-size:min(10vw,18svh);white-space:nowrap}.p-nota{max-width:17ch;margin-right:2%}
+.p-hint,.p-rot,.folio{color:#ff4724;text-shadow:0 1px 5px black}
+.p-hint{font-weight:600;font-size:clamp(12px,1vw,18px)}
+.p-barra{background:linear-gradient(transparent,#0009)}
+@media(max-width:740px){.p-titulo{font-size:15.6vw}.p-nota{max-width:21ch}.p-rot{font-size:11px}}
+
+.proyectos{background:#000}
+.p-cabeza{margin-bottom:clamp(35px,4vw,78px)}
+.p-nota{max-width:16ch;line-height:1.02}
+.p-titulo{font-size:min(10.6vw,18svh)}
+.p-disclaimer{max-width:53ch;line-height:1.35}
+.p-barra{border-color:#44180f;background:none}
+@media(max-width:740px){.p-titulo{font-size:15vw}.p-nota{max-width:19ch}}
+
+@media(min-width:741px) and (max-width:1020px){.p-hint{font-size:10px}.p-info{gap:8px}.p-nom{font-size:2.45vw}}

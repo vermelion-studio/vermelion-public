@@ -89,32 +89,7 @@ if(matchMedia('(prefers-reduced-motion: reduce)').matches)return
 host.classList.add('live')
 function init(){states=sections.map(build);draw()}
 init()
-function lava(){
- const hero=document.getElementById('inicio'),flow=new Image()
- flow.src='piezas/lava-larga.jpg'
- flow.alt=''
- flow.style.cssText='position:absolute;z-index:7;pointer-events:none;max-width:none;display:none'
- const shade=document.createElement('div');shade.style.cssText='position:absolute;pointer-events:none;z-index:6;left:0;right:0;background:linear-gradient(transparent,black)';document.body.append(shade,flow)
- const first=sections[0],art=first.querySelector('figure')
- function layout(){
- const w=hero.clientWidth,h=hero.offsetHeight,mobile=w<760
- const ext=mobile?w*2.8:Math.max(w,h*1.5)*.9,left=mobile?w*.5-ext*.6:w-ext+w*.012
- const start=mobile?-.04*w:(h-ext/1.5)*.62-h+ext/3
- const overlap=mobile?.04*h:Math.min(.16*h,-start*.88)
- Object.assign(shade.style,{top:(h-overlap)+'px',height:(overlap+1)+'px'});Object.assign(flow.style,{top:(h+start)+'px',left:left+'px',width:ext+'px',height:'auto',maskImage:'linear-gradient(transparent '+(-start-overlap)+'px,black '+(-start+(mobile?.12*h:0))+'px,transparent '+(.59*h-start)+'px)'})
- }
- function paint(){
- const t=(innerHeight-host.getBoundingClientRect().top)/innerHeight
- const on=t>0&&t<1&&scrollY>0
- shade.style.display=on?'block':'none';shade.style.opacity=ease(t/.09);flow.style.display=on?'block':'none'
- host.style.background=on?'transparent':'black'
- if(!on){art.style.maskImage='';return}
- flow.style.opacity=(innerWidth<760?.28:.81)*ease(t/.09)*(1-ease((t-.36)/.63))
- art.style.maskImage='linear-gradient(transparent,black '+Math.max(.01,34*(1-ease((t-.47)/.5)))+'%)'
- }
- layout();paint();addEventListener('resize',layout);addEventListener('scroll',paint,{passive:true})
-}
-lava()
+
 
 
 window.addEventListener('resize',init)
