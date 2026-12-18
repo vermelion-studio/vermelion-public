@@ -9,7 +9,7 @@
   const cv = document.createElement('canvas'), x = cv.getContext('2d');
   cv.setAttribute('aria-hidden', 'true');
   cv.style.cssText = `position:fixed;left:0;top:0;width:${T}px;height:${T}px;z-index:2147483001;pointer-events:none;opacity:0;transition:opacity .25s;will-change:transform`;
-  const k = Math.min(devicePixelRatio || 1, 2); cv.width = cv.height = Math.round(T * k);
+  const k = Math.min(Math.max(devicePixelRatio || 1, 2), 3); /* se dibuja a 2x o más: la retícula fina necesita definición */ cv.width = cv.height = Math.round(T * k);
   const CARA = ['#ff2e14', '#ff1f0a', '#d81806'], GRABA = 'rgba(40,5,2,.85)';
   const CARAS = [[1,0,0,0,0,1,0,1,0],[-1,0,0,0,0,1,0,1,0],[0,1,0,1,0,0,0,0,1],[0,-1,0,1,0,0,0,0,1],[0,0,1,1,0,0,0,1,0],[0,0,-1,1,0,0,0,1,0]].map(a => ({ n: a.slice(0,3), u: a.slice(3,6), v: a.slice(6) }));
 
@@ -27,7 +27,8 @@
 
   const dibuja = t => {
     const W = cv.width, c = W / 2, S = W * .11;
-    giro += quieto ? 0 : .012;
+    /* casi isométrico, como el cubo de la marca: se mece de un lado al otro, no da vueltas (girando entero parecía un dado) */
+    giro = quieto ? 0 : Math.sin(t / 1000 * .7) * .32;
     const cl = v => Math.max(-.3, Math.min(.3, v)), ay = .78 + giro + cl(vx * .004), ax = .6 - cl(vy * .004);
     const sa = Math.sin(ay), ca = Math.cos(ay), sx = Math.sin(ax), cx2 = Math.cos(ax);
     const P = (X, Y, Z) => { const x1 = X * ca + Z * sa, z1 = -X * sa + Z * ca; return [c + x1 * S, c - (Y * cx2 - z1 * sx) * S * (1 - apl * .35), Y * sx + z1 * cx2]; };
@@ -40,15 +41,18 @@
       const e = [q(-1, -1), q(1, -1), q(1, 1), q(-1, 1)];
       x.beginPath(); x.moveTo(...e[0].slice(0, 2)); for (let i = 1; i < 4; i++) x.lineTo(...e[i].slice(0, 2)); x.closePath();
       x.fillStyle = CARA[tipo]; x.fill();
-      /* el grabado de cada cara en miniatura: puntos arriba, cruces a la izquierda, cuadrados a la derecha */
-      x.strokeStyle = x.fillStyle = GRABA; x.lineWidth = Math.max(.8, k * .55);
-      const N = 4, r = S * .09;
+      /* retícula fina grabada en el plano de cada cara, como el cubo de la marca: · arriba, X a la izquierda, # a la derecha */
+      x.strokeStyle = x.fillStyle = GRABA; x.lineWidth = k * .5;
+      const N = 7, h = .34 / N; /* medio lado de cada signo, en unidades de la cara */
+      const L = (a1, b1, a2, b2) => { const p = q(a1, b1), r2 = q(a2, b2); x.moveTo(p[0], p[1]); x.lineTo(r2[0], r2[1]); };
+      x.beginPath();
       for (let i = 0; i < N; i++) for (let j = 0; j < N; j++) {
-        const [gx, gy] = q((i + .5) / N * 2 - 1, (j + .5) / N * 2 - 1);
-        if (tipo === 0) x.fillRect(gx - r * .5, gy - r * .5, r, r);
-        else if (tipo === 1) { x.beginPath(); x.moveTo(gx - r, gy - r); x.lineTo(gx + r, gy + r); x.moveTo(gx + r, gy - r); x.lineTo(gx - r, gy + r); x.stroke(); }
-        else x.strokeRect(gx - r, gy - r, r * 2, r * 2);
+        const a0 = (i + .5) / N * 2 - 1, b0 = (j + .5) / N * 2 - 1;
+        if (tipo === 0) { const p = q(a0, b0); x.rect(p[0] - k * .45, p[1] - k * .45, k * .9, k * .9); }
+        else if (tipo === 1) { L(a0 - h, b0 - h, a0 + h, b0 + h); L(a0 + h, b0 - h, a0 - h, b0 + h); }
+        else { const m = h * .45; L(a0 - h, b0 - m, a0 + h, b0 - m); L(a0 - h, b0 + m, a0 + h, b0 + m); L(a0 - m, b0 - h, a0 - m, b0 + h); L(a0 + m, b0 - h, a0 + m, b0 + h); }
       }
+      if (tipo === 0) x.fill(); else x.stroke();
       x.strokeStyle = 'rgb(70,12,7)'; x.lineWidth = Math.max(1, k * .8);
       x.beginPath(); x.moveTo(...e[0].slice(0, 2)); for (let i = 1; i < 4; i++) x.lineTo(...e[i].slice(0, 2)); x.closePath(); x.stroke();
     }
