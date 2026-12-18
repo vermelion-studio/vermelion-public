@@ -92,6 +92,37 @@ init()
 
 
 
+// Cada elemento empieza a revelarse cuando ya está dentro del cuadro.
+if(window.gsap && window.ScrollTrigger && window.SplitText){
+ gsap.registerPlugin(ScrollTrigger,SplitText)
+ function entrada(element, start){
+   return gsap.timeline({scrollTrigger:{
+     trigger:element,start:'top '+start+'%',end:'bottom top',
+     toggleActions:'play complete restart reverse'
+   },defaults:{ease:'power2.out'}})
+ }
+ sections.forEach(s=>{
+   const title=s.querySelector('h2'), copy=s.querySelector('p')
+   const note=s.querySelector('aside'), signature=note.querySelector('.firma')
+   // El primer título y el halo entran juntos, ya en foco.
+   if(s.id!=='s0') entrada(title,78).fromTo(title,
+     {opacity:0,filter:'blur(7px)',clipPath:'inset(-18% 0 100% -5%)'},
+     {opacity:1,filter:'blur(0px)',clipPath:'inset(-18% -5% -18% -5%)',duration:1.02})
+   SplitText.create(copy,{
+     type:'lines',autoSplit:true,linesClass:'linea',
+     onSplit(split){
+       return entrada(copy,84).fromTo(split.lines,
+         {opacity:0,y:12,filter:'blur(3px)',clipPath:'inset(0 0 100% 0)'},
+         {opacity:1,y:0,filter:'blur(0px)',clipPath:'inset(-15% -2% -15% -2%)',
+          duration:.78,stagger:.135,ease:'power2.out'},.08)
+     }
+   })
+   const cierre=entrada(note,88).fromTo(note,{opacity:0,filter:'blur(4px)'},
+     {opacity:1,filter:'blur(0px)',duration:.82},.22)
+   if(signature)cierre.fromTo(signature,{opacity:0},{opacity:1,duration:.52},.85)
+ })
+ ScrollTrigger.refresh()
+}
 window.addEventListener('resize',init)
 window.addEventListener('scroll',draw,{passive:true})
 })

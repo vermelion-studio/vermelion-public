@@ -5,20 +5,35 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="robots" content="noindex, nofollow">
 <meta name="theme-color" content="#0B0909">
-<title>Vermelion Studio.</title>
+<title>vermelion.studio</title>
 <meta name="description" content="Somos un estudio de diseño y tecnología construyendo el próximo internet.">
 <link rel="canonical" href="https://vermelion.com.ar/">
 <meta property="og:type" content="website"><meta property="og:locale" content="es_AR"><meta property="og:url" content="https://vermelion.com.ar/"><meta property="og:title" content="Vermelion Studio."><meta property="og:description" content="Somos un estudio de diseño y tecnología construyendo el próximo internet.">
 <link rel="icon" href="favicon.png?v=2" type="image/png" sizes="32x32"><link rel="icon" href="favicon-16.png?v=2" type="image/png" sizes="16x16"><link rel="apple-touch-icon" href="apple-touch-icon.png?v=2">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,600..900&family=Inter+Tight:wght@400..800&family=VT323&family=JetBrains+Mono:wght@400;500&display=swap">
+<link rel="stylesheet" href="carga.css?v=4">
 <link rel="stylesheet" href="estilos.css?v=49">
-<link rel="stylesheet" href="cauce/catalogo.css?v=48"></head>
+<link rel="stylesheet" href="cauce/catalogo.css?v=48"><link rel="stylesheet" href="navbar.css?v=2">
+<script defer src="navbar.js?v=2"></script></head>
 <body>
-<header class="tope">
-  <a class="marca" href="#inicio"><img class="vlogo" src="piezas/logo.webp" width="160" height="160" alt="">VERMELION STUDIO.</a>
-  <nav><a href="#trabajos">Trabajos</a><a href="#servicios">Servicios</a><a href="#contacto">Contacto</a></nav>
-</header>
+<div id="carga" role="status" aria-label="Cargando la página">
+  <canvas aria-hidden="true"></canvas>
+  <p class="c-cmd" aria-hidden="true">C:\VERMELION&gt; ¿te acordás del futuro? <b>S/N</b> ..<span class="c-cur">_</span></p>
+  <div class="c-pie" aria-hidden="true"><span>Cargando<i class="c-pts">..</i></span><span class="c-barra"><b></b></span><span class="c-num">000%</span></div>
+</div>
+<script src="carga.js?v=11"></script>
+<script defer src="cursor.js?v=4"></script>
+<header id="vrm-bar">
+<a class="vrm-home" href="#inicio">VERMELION STUDIO.<span class="vrm-glyph" aria-hidden="true"><img src="piezas/vrm-0.svg" width="32" height="32" alt=""><img src="piezas/vrm-1.svg" width="32" height="32" alt=""><img src="piezas/vrm-2.svg" width="32" height="32" alt=""><img src="piezas/vrm-3.svg" width="32" height="32" alt=""></span></a>
+<button type="button" aria-expanded="false" aria-controls="vrm-links">Menú</button>
+<nav id="vrm-links" aria-label="Principal">
+<a href="#inicio" aria-current="location">Inicio</a>
+<a href="#servicios">Servicios</a>
+<a href="#trabajos">Proyectos<sup>(03)</sup></a>
+<div class="vrm-right"><a href="#contacto"><span>[</span> Contacto <span>]</span></a>
+<a href="https://wa.me/5491154704701?text=Hola%2C%20tengo%20algo%20en%20mente." target="_blank" rel="noopener"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><path d="M3 21l1.4-5A9.5 9.5 0 1 1 8 20Z"/><path fill="currentColor" stroke="none" d="M8 6.7q1-.5 1.5.5l1 2q.3.6-.9 1.8 1 2.3 3.9 3.5l1.3-1.5 2.8 1.4q.5 2-2 2.8Q11 17 7.8 12 5.5 8.5 8 6.7"/></svg>WhatsApp</a></div>
+</nav></header>
 
 <main>
 <section class="inicio" id="inicio">
@@ -100,7 +115,18 @@ html.lenis,html.lenis :host{height:auto}html.lenis{scroll-behavior:auto!importan
 @media(max-width:800px),(max-aspect-ratio:6/5){:host(.live) section{height:max(100svh,740px)}}
 canvas{position:absolute;display:block}
 :host(.live) figure img{visibility:hidden}
-:host{display:block;position:relative;isolation:isolate}header{position:sticky;top:3svh;margin:0 3%;height:0;transform:translateY(20px)}</style><header><a class="mark" href="#s0" aria-label="Vermelion, inicio de servicios"><img src="cauce/arte-1.png" alt=""></a><small>Servicios</small><nav><a href="#s0" aria-label="rebranding" >01</a><a href="#s1" aria-label="automatización" >02</a><a href="#s2" aria-label="software y apps" >03</a></nav><a href="https://vermelion.com.ar/">Estudio ↗</a></header><div><section id="s0"><figure><img alt="Una mano azul toca una estrella." src="cauce/arte-2.png"></figure><article><h2>rebranding</h2><p>Rediseñamos la identidad<br>y la voz de tu marca.</p><aside>¿Qué hace que te reconozcan sin ver tu logo?</aside><a class="cta" href="https://wa.me/5491154704701?text=Hola%2C%20me%20interesa%20rebranding.%20%C2%BFPodemos%20hablar%3F">Hablemos <span>↗</span></a></article></section><section id="s1"><figure><img alt="El humanoide toca la mano que sale del monitor." src="cauce/arte-3.png"></figure><article><h2>automatización</h2><p>Tu tienda confirma cada pedido<br>por WhatsApp y actualiza el stock.</p><aside>03:07 AM　 /　 PEDIDO CONFIRMADO</aside><a class="cta" href="https://wa.me/5491154704701?text=Hola%2C%20me%20interesa%20automatizaci%C3%B3n.%20%C2%BFPodemos%20hablar%3F">Hablemos <span>↗</span></a></article></section><section id="s2"><figure><img alt="Una figura frente a la puerta roja de una escalera imposible." src="cauce/arte-4.png"></figure><article><h2>software<br><em>y apps</em></h2><p>Diseñamos y programamos<br>sitios y apps a medida.</p><aside>Probamos el prototipo con vos antes de programar.</aside><a class="cta" href="https://wa.me/5491154704701?text=Hola%2C%20me%20interesa%20software%20y%20apps.%20%C2%BFPodemos%20hablar%3F">Hablemos <span>↗</span></a></article><footer><img class="brand" alt="VERMELION" src="cauce/arte-5.png"><a href="#inicio">volver arriba ↑</a></footer></section></div></template></div>
+:host{display:block;position:relative;isolation:isolate}header{position:sticky;top:3svh;margin:0 3%;height:0;transform:translateY(20px)}aside .firma{font:italic 400 1em Georgia,serif;color:#fff2dd;-webkit-text-stroke:0}
+@media(min-width:801px) and (min-aspect-ratio:6/5){
+#s0 p{width:31vw;left:10%}#s1 p{width:36vw;left:58%;top:43%}#s2 p{width:34vw;top:50%}
+section p{white-space:normal;text-wrap:balance}
+}
+@media(max-width:800px),(max-aspect-ratio:6/5){
+#s1 p{top:65%;left:8%;width:86%}#s2 p{top:64%;left:8%;width:86%}
+#s1 aside,#s2 aside{top:80%;left:8%;width:89vw!important}
+section p{line-height:1.09!important}
+}
+
+header{top:max(46px,5svh);transform:translateY(16px)} </style><header><a class="mark" href="#s0" aria-label="Vermelion, inicio de servicios"><img src="cauce/arte-1.png" alt=""></a><small>Servicios</small><nav><a href="#s0" aria-label="rebranding" >01</a><a href="#s1" aria-label="automatización" >02</a><a href="#s2" aria-label="software y apps" >03</a></nav><a href="https://vermelion.com.ar/">Estudio ↗</a></header><div><section id="s0"><figure><img alt="Una mano azul toca una estrella." src="cauce/arte-2.png"></figure><article><h2>rebranding</h2><p>Trabajamos sobre la identidad visual, verbal y conceptual de tu marca.</p><aside>SEGUÍS SIENDO VOS. ¿NO?&nbsp; <i class="firma">V.</i></aside><a class="cta" href="https://wa.me/5491154704701?text=Hola%2C%20me%20interesa%20rebranding.%20%C2%BFPodemos%20hablar%3F">Hablemos <span>↗</span></a></article></section><section id="s1"><figure><img alt="El humanoide toca la mano que sale del monitor." src="cauce/arte-3.png"></figure><article><h2>automatización</h2><p>Hay cosas que una máquina puede hacer por vos. Diseñamos los procesos, las integraciones y los agentes que lo hacen posible.</p><aside>¿QUIÉN TRABAJA PARA QUIÉN?&nbsp; <i class="firma">V.</i></aside><a class="cta" href="https://wa.me/5491154704701?text=Hola%2C%20me%20interesa%20automatizaci%C3%B3n.%20%C2%BFPodemos%20hablar%3F">Hablemos <span>↗</span></a></article></section><section id="s2"><figure><img alt="Una figura frente a la puerta roja de una escalera imposible." src="cauce/arte-4.png"></figure><article><h2>software<br><em>y apps</em></h2><p>Convertimos ideas en productos digitales. Diseñamos las interfaces y programamos todo lo que sucede detrás.</p><aside>INCLUSO EL SILENCIO FUE DISEÑADO.&nbsp; <i class="firma">V.</i></aside><a class="cta" href="https://wa.me/5491154704701?text=Hola%2C%20me%20interesa%20software%20y%20apps.%20%C2%BFPodemos%20hablar%3F">Hablemos <span>↗</span></a></article><footer><img class="brand" alt="VERMELION" src="cauce/arte-5.png"><a href="#inicio">volver arriba ↑</a></footer></section></div></template></div>
 <section class="proyectos" id="trabajos">
   <div class="p-cabeza">
     <div class="p-titulos">
@@ -130,12 +156,6 @@ canvas{position:absolute;display:block}
   <div class="p-cursor" aria-hidden="true"><span>VER ↗</span></div>
 </section>
 
-<section class="banner-vrm" aria-label="Vermelion Studio">
-  <div class="b-fijo">
-    <canvas class="b-lluvia" aria-hidden="true"></canvas>
-    <canvas class="ascii-vrm" aria-hidden="true"></canvas>
-  </div>
-</section>
 
 
 
@@ -152,10 +172,11 @@ canvas{position:absolute;display:block}
 
 <div class="marcha" aria-hidden="true"><span>01</span><i><b></b></i><span>04</span></div>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true"><filter id="agua" x="-5%" y="0" width="110%" height="100%"><feTurbulence type="fractalNoise" baseFrequency=".006 .085" numOctaves="2" seed="4"/><feDisplacementMap in="SourceGraphic" scale="34" xChannelSelector="R" yChannelSelector="G"/></filter></svg>
-<script src="https://cdn.jsdelivr.net/npm/gsap@3.13.0/dist/gsap.min.js"></script>
-<script src="https://cdn.jsdelivr.net/npm/gsap@3.13.0/dist/ScrollTrigger.min.js"></script>
+<script src="cauce/gsap.min.js"></script>
+<script src="cauce/ScrollTrigger.min.js"></script>
+<script src="cauce/SplitText.min.js"></script>
 <script src="cauce/lenis.min.js"></script>
 <script src="app.js?v=46"></script>
-<script src="cauce/escenas.js?v=47"></script>
+<script src="cauce/escenas.js?v=53"></script>
 <script src="cauce/caudal.js"></script></body>
 </html>

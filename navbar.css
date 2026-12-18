@@ -1,0 +1,28 @@
+#vrm-bar{--hot:#ff3916;position:fixed;inset:0 0 auto;z-index:9999;display:flex;align-items:center;height:46px;padding:0 var(--lado);gap:4.4vw;background:#050403;color:#fff9ef;border-bottom:1px solid #ffffff29;font:650 14px/1 "Inter Tight",Arial,sans-serif;letter-spacing:-.025em}
+#vrm-bar a,#vrm-links,.vrm-right{display:flex;align-items:center}
+#vrm-bar a{min-height:44px;transition:color .22s}
+#vrm-bar .vrm-home{font:900 clamp(15px,1.15vw,19px)/1 Archivo,Arial,sans-serif;font-variation-settings:"wdth" 122;letter-spacing:-.055em;gap:7px;white-space:nowrap}
+.vrm-glyph{width:24px;height:24px;position:relative;background:black}
+.vrm-glyph img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;background:#000}
+.vrm-glyph img+img{clip-path:inset(50%)}
+#vrm-links{flex:1;gap:clamp(20px,2vw,34px)}
+#vrm-links sup{font:500 10px/1 "JetBrains Mono",monospace;margin:-8px 0 0 4px}
+#vrm-bar a:is([aria-current],:hover,:focus-visible){color:var(--hot)}
+.vrm-right{margin-left:auto;gap:clamp(26px,2.8vw,52px);white-space:nowrap;text-transform:uppercase;font-size:10px;letter-spacing:.005em}
+.vrm-right a{gap:6px}
+.vrm-right a:first-child{font:550 13px "Inter Tight",Arial,sans-serif;letter-spacing:-.02em}
+.vrm-right svg{width:15px;height:15px}.vrm-right a:first-child{gap:5px}
+#vrm-bar button{display:none}
+@media(max-width:960px){
+#vrm-bar{height:48px;padding:0 5%;justify-content:space-between}
+.vrm-glyph{width:22px;height:22px}
+#vrm-bar button{display:block;white-space:nowrap;color:var(--hot);font:500 13px "JetBrains Mono",monospace;text-transform:uppercase;height:44px}
+#vrm-bar button:before{content:"[ "}#vrm-bar button:after{content:" ]"}
+#vrm-links{position:absolute;display:none;top:100%;left:0;right:0;transform:none;background:#050403;padding:16px 5% 22px;gap:0;align-items:stretch;flex-direction:column;font-size:clamp(32px,8vw,54px);letter-spacing:-.055em;border-bottom:1px solid var(--hot)}
+#vrm-bar button[aria-expanded=true]+nav{display:flex;animation:vrm-open .28s ease-out}
+#vrm-links>a{min-height:1.45em}
+.vrm-right{margin-left:0;position:static;transform:none;justify-content:space-between;border-top:1px solid #ffffff33;margin-top:16px;padding-top:10px}
+}
+@keyframes vrm-open{from{clip-path:inset(0 0 100%)}to{clip-path:inset(0)}}
+@media(prefers-reduced-motion:reduce){#vrm-bar *{animation:none!important;transition:none!important}}
+@media(max-width:360px){#vrm-bar{gap:6px}#vrm-bar .vrm-home{font-size:13px}.vrm-glyph{width:19px;height:19px}}

@@ -1,0 +1,23 @@
+/* Cortina de carga: lluvia de código y cubo ASCII en el rojo de las referencias (#ff3418). Al terminar, interferencia y apagado de tubo hacia el hero. */
+html.carga-on,html.carga-on body{overflow:hidden}
+#carga{position:fixed;inset:0;z-index:2147483000;background:#000;color:#ff3418;font-family:VT323,ui-monospace,Consolas,monospace;overflow:hidden}
+#carga canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
+#carga::after{content:"";position:absolute;inset:0;pointer-events:none;background:repeating-linear-gradient(#0000 0 2px,#0000005c 2px 3px),radial-gradient(120% 95% at 50% 50%,#0000 55%,#000d 100%)}
+.c-cmd,.c-pie{position:absolute;left:clamp(18px,4vw,64px);right:clamp(18px,4vw,64px);z-index:2;margin:0;font-size:clamp(20px,2.1vw,34px);line-height:1.05;letter-spacing:.01em;text-shadow:0 0 12px #ff341880}
+.c-cmd{top:clamp(18px,5svh,52px)}
+.c-cmd b{font-weight:400;color:#ffb3a3}
+.c-cur{animation:c-tit 1s steps(1) infinite}
+@keyframes c-tit{50%{opacity:0}}
+.c-pie{top:calc(var(--cubo-pie,70%) + clamp(18px,4svh,40px));bottom:auto;left:50%;right:auto;transform:translateX(-50%);width:min(360px,78vw);display:flex;align-items:center;gap:clamp(8px,1vw,14px);font-size:clamp(15px,1.15vw,19px)}
+.c-pie>span:first-child{white-space:nowrap;min-width:5.4em}
+.c-barra{flex:1;height:11px;border:1.5px solid currentColor;padding:2px;box-shadow:0 0 14px #ff341855,inset 0 0 10px #ff341833}
+.c-barra b{display:block;height:100%;width:0;background:repeating-linear-gradient(90deg,currentColor 0 5px,#0000 0 7px)}
+.c-num{min-width:3.2em;text-align:right}
+#carga.sale .c-cmd,#carga.sale .c-pie{animation:c-sacude .09s steps(2) infinite}
+@keyframes c-sacude{0%{translate:-6px 1px}50%{translate:5px -2px}100%{translate:-2px 2px}}
+/* al abrir, el fondo lo pone el canvas (negro con franjas abiertas) y el texto se apaga a saltos */
+#carga.abre{background:transparent}
+#carga.abre::after{opacity:0;transition:opacity .25s steps(3)}
+#carga.abre .c-cmd,#carga.abre .c-pie{opacity:0;transition:opacity .2s steps(2)}
+@media (max-width:600px){.c-cmd{font-size:19px}.c-pie{font-size:15px}.c-pie>span:first-child{min-width:5.6em}}
+@media (prefers-reduced-motion:reduce){.c-cur{animation:none}#carga.sale .c-cmd,#carga.sale .c-pie{animation:none}}
