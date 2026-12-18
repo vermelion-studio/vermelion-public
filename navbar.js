@@ -5,6 +5,9 @@ btn.onclick=()=>menu(btn.getAttribute('aria-expanded')!=='true')
 document.addEventListener('click',e=>{if(!bar.contains(e.target)||e.target.closest('a'))menu(false)})
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&btn.getAttribute('aria-expanded')==='true'){menu(false);btn.focus()}})
 bar.addEventListener('focusout',e=>{if(!bar.contains(e.relatedTarget))menu(false)})
+/* logo vivo: una trama de celdas que pasa por todas las formas de la marca (logo-vivo.js). Si no está, quedan las imágenes */
+const vivo=window.VrmLogo&&(()=>{const g=home.querySelector('.vrm-glyph'),cv=document.createElement('canvas');cv.style.cssText='position:absolute;inset:0;width:100%;height:100%;background:#000';g.append(cv);g.querySelectorAll('img').forEach(i=>i.remove());/* píxeles exactos: alto = mayúsculas de VERMELION redondeado a píxeles de pantalla, celdas de 2 px y el borde de abajo clavado en la línea de base */let celdas=0,l;const mide=()=>{let d=devicePixelRatio||1,fs=parseFloat(getComputedStyle(home).fontSize),b=(g.style.transform='',g.getBoundingClientRect().bottom*d),t=Math.round(b)-Math.round(b-fs*.6875*d),m=Math.max(5,Math.round(t/2));g.style.width=g.style.height=t/d+'px';g.style.transform='translateY('+(Math.round(b)-b)/d+'px)';if(cv.width!==t){cv.width=cv.height=t;cv.dataset.listo=''}if(m!==celdas){celdas=m;l?.parar();l=VrmLogo(cv,{n:m,quieto:2600,cambio:1700})}};document.fonts?.ready.then(mide);mide();addEventListener('resize',mide);home.addEventListener('pointerenter',()=>l.siguiente());return true})()
+if(!vivo){
 const glyph=home.querySelector('.vrm-glyph'),layers=[...glyph.children],motion=matchMedia('(prefers-reduced-motion: reduce)')
 let timer,index=0,visible=true,anim
 function schedule(){
@@ -23,6 +26,7 @@ function step(){
 new IntersectionObserver(([entry])=>{visible=entry.isIntersecting;schedule()}).observe(bar)
 document.addEventListener('visibilitychange',schedule)
 motion.addEventListener('change',schedule)
+home.addEventListener('pointerenter',step)}
 const links=[...bar.querySelectorAll('nav a[href^="#"]')]
 const sections=links.map(a=>document.querySelector(a.hash))
 let active=-1
@@ -35,5 +39,5 @@ function update(){
 addEventListener('scroll',update,{passive:true})
 addEventListener('resize',update)
 update()
-home.addEventListener('pointerenter',step)
+
 })()

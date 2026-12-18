@@ -2,7 +2,10 @@
 #vrm-bar a,#vrm-links,.vrm-right{display:flex;align-items:center}
 #vrm-bar a{min-height:44px;transition:color .22s}
 #vrm-bar .vrm-home{font:900 clamp(15px,1.15vw,19px)/1 Archivo,Arial,sans-serif;font-variation-settings:"wdth" 122;letter-spacing:-.055em;gap:7px;white-space:nowrap}
-.vrm-glyph{width:24px;height:24px;position:relative;background:black}
+/* el logo mide lo mismo que la altura de las mayúsculas de VERMELION (0,6875 em en Archivo) y va dentro de la línea de texto,
+   apoyado en la misma línea de base: arranca y termina donde arrancan y terminan las mayúsculas */
+#vrm-bar .vrm-home{display:block;line-height:44px;position:relative;top:.05em} /* el centro de las mayúsculas en el centro de la barra, como los links */
+.vrm-glyph{display:inline-block;vertical-align:baseline;width:.6875em;height:.6875em;margin-left:7px;position:relative;background:black}
 .vrm-glyph img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;background:#000}
 .vrm-glyph img+img{clip-path:inset(50%)}
 #vrm-links{flex:1;gap:clamp(20px,2vw,34px)}
@@ -13,9 +16,19 @@
 .vrm-right a:first-child{font:550 13px "Inter Tight",Arial,sans-serif;letter-spacing:-.02em}
 .vrm-right svg{width:15px;height:15px}.vrm-right a:first-child{gap:5px}
 #vrm-bar button{display:none}
+/* WhatsApp: solo el ícono, pegado a Contacto */
+.vrm-wa{font-size:0;gap:0!important}.vrm-right .vrm-wa svg{width:17px;height:17px}
+@media(min-width:961px){.vrm-right{gap:14px}}
+/* links del medio: centrados en la barra y con el mismo concepto que Contacto: [ Texto ] */
+.vrm-centro{display:contents}
+@media(min-width:961px){
+.vrm-centro{position:absolute;left:50%;transform:translateX(-50%);display:flex;align-items:center;gap:clamp(20px,2vw,34px);white-space:nowrap;font:550 13px "Inter Tight",Arial,sans-serif;letter-spacing:-.02em}
+.vrm-centro>a:before{content:"[\00a0"}.vrm-centro>a:after{content:"\00a0]"}
+.vrm-centro>a{position:relative}#vrm-links .vrm-centro sup{position:absolute;left:100%;top:12px;margin:0 0 0 3px}
+}
 @media(max-width:960px){
 #vrm-bar{height:48px;padding:0 5%;justify-content:space-between}
-.vrm-glyph{width:22px;height:22px}
+
 #vrm-bar button{display:block;white-space:nowrap;color:var(--hot);font:500 13px "JetBrains Mono",monospace;text-transform:uppercase;height:44px}
 #vrm-bar button:before{content:"[ "}#vrm-bar button:after{content:" ]"}
 #vrm-links{position:absolute;display:none;top:100%;left:0;right:0;transform:none;background:#050403;padding:16px 5% 22px;gap:0;align-items:stretch;flex-direction:column;font-size:clamp(32px,8vw,54px);letter-spacing:-.055em;border-bottom:1px solid var(--hot)}
@@ -25,4 +38,4 @@
 }
 @keyframes vrm-open{from{clip-path:inset(0 0 100%)}to{clip-path:inset(0)}}
 @media(prefers-reduced-motion:reduce){#vrm-bar *{animation:none!important;transition:none!important}}
-@media(max-width:360px){#vrm-bar{gap:6px}#vrm-bar .vrm-home{font-size:13px}.vrm-glyph{width:19px;height:19px}}
+@media(max-width:360px){#vrm-bar{gap:6px}#vrm-bar .vrm-home{font-size:13px}}
