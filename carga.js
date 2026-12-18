@@ -19,7 +19,7 @@
   const bc = document.createElement('canvas'), bx = bc.getContext('2d');
 
   const CAPAS = [ /* lejos, medio, cerca */
-    { fs: 9, a: .38, vel: 8, dens: .7 },
+    { fs: 9, a: .38, vel: 8, dens: .45 },
     { fs: 14, a: .72, vel: 11, dens: .26 },
     { fs: 22, a: 1, vel: 15, dens: .06 }
   ];
@@ -29,9 +29,9 @@
       n, ch: Array.from({ length: n }, az), blanca: Math.random() < .2 };
   };
   const mide = () => {
-    k = Math.min(devicePixelRatio || 1, 1.5);
+    k = Math.min(devicePixelRatio || 1, 1.25);
     W = cv.width = Math.round(innerWidth * k); H = cv.height = Math.round(innerHeight * k);
-    bc.width = Math.max(1, Math.round(W / 6)); bc.height = Math.max(1, Math.round(H / 6));
+    bc.width = Math.max(1, Math.round(W / 8)); bc.height = Math.max(1, Math.round(H / 8));
     const cfs = Math.round((innerWidth < 600 ? 8 : 9.5) * k);
     cfuente = `700 ${cfs}px "JetBrains Mono", ui-monospace, Consolas, monospace`; x.font = cfuente; x.textBaseline = 'top';
     ccw = x.measureText('M').width; cch = Math.ceil(cfs * 1.05);
@@ -67,19 +67,43 @@
     return true;
   };
 
-  /* progreso real: imágenes de la página, letras y el fondo WebGL del hero */
-  let meta = .06, prog = 0, listo = false, cargo = false, t0 = performance.now(), fin = 0, sale = 0, franjas = null;
-  const minimo = sessionStorage.getItem('vrm-carga') ? 900 : 2400;
-  const calcula = () => {
-    const imgs = [...document.images].filter(i => i.loading !== 'lazy' && !el.contains(i));
-    const ok = imgs.filter(i => i.complete).length / Math.max(1, imgs.length);
-    const letras = document.fonts ? (document.fonts.status === 'loaded' ? 1 : 0) : 1;
-    const heroOk = document.querySelector('#inicio.gl') || (cargo && performance.now() - fin > 1500) ? 1 : 0;
-    meta = Math.max(meta, .1 + ok * .5 + letras * .12 + (cargo ? .14 : 0) + heroOk * .14);
-    if (cargo && heroOk) listo = true;
+  /* preparar la página de verdad, mientras la cortina tapa: cada tarea suma a la barra cuando termina.
+     1. letras: se bajan todas las que usa la página (sin saltos de tipografía después)
+     2. imágenes: se bajan y se decodifican, también las portadas del portafolio que todavía no se ven
+     3. la lava del hero: su shader compila y pinta el primer cuadro
+     4. scroll: con todo cargado, ScrollTrigger mide la página una vez y el navegador la pinta detrás */
+  let meta = .04, prog = 0, listo = false, t0 = performance.now(), sale = 0, franjas = null;
+  const minimo = sessionStorage.getItem('vrm-carga') ? 400 : 1200;
+  let total = 0, hechas = 0;
+  const tarea = (peso, p) => { total += peso; return Promise.resolve(p).catch(() => {}).then(() => { hechas += peso; meta = Math.max(meta, .04 + .92 * hechas / total); }); };
+  const espera = ms => new Promise(r => setTimeout(r, ms));
+  const conTope = (p, ms) => Promise.race([p, espera(ms)]);
+  const cargada = new Promise(r => document.readyState === 'complete' ? r() : addEventListener('load', r, { once: true }));
+  const prepara = () => {
+    const letras = document.fonts ? Promise.all(['800 1em Archivo', '400 1em "Inter Tight"', '600 1em "Inter Tight"', '400 1em "JetBrains Mono"', '500 1em "JetBrains Mono"', '400 1em VT323']
+      .map(f => document.fonts.load(f))) : null;
+    const urls = new Set();
+    for (const i of document.images) if (!el.contains(i)) { const u = i.currentSrc || i.getAttribute('src'); if (u) urls.add(new URL(u, location.href).href); }
+    const hero = document.getElementById('inicio');
+    if (hero) for (const e of [hero, ...hero.querySelectorAll('*')]) { const m = /url\(["']?([^"')]+)/.exec(getComputedStyle(e).backgroundImage); if (m) urls.add(m[1]); }
+    const imgs = [...urls].map(u => { const im = new Image(); im.decoding = 'async'; im.src = u; return im.decode ? im.decode() : new Promise(r => { im.onload = im.onerror = r; }); });
+    const lava = hero ? new Promise(r => {
+      if (hero.classList.contains('gl')) return r();
+      const mo = new MutationObserver(() => { if (hero.classList.contains('gl')) { mo.disconnect(); r(); } }); mo.observe(hero, { attributes: true, attributeFilter: ['class'] });
+      cargada.then(() => espera(1500)).then(r); /* sin WebGL: no se espera más */
+    }) : null;
+    const todo = Promise.all([
+      tarea(2, conTope(letras, 3000)),
+      ...imgs.map(p => tarea(4 / Math.max(1, imgs.length), conTope(p, 4000))),
+      tarea(1, cargada),
+      tarea(2, lava)
+    ]);
+    tarea(1, todo.then(() => { window.ScrollTrigger?.refresh?.(); return new Promise(r => requestAnimationFrame(() => requestAnimationFrame(r))); }))
+      .then(() => { listo = true; meta = 1; });
   };
-  addEventListener('load', () => { cargo = true; fin = performance.now(); });
-  setTimeout(() => { listo = true; meta = 1; }, 10000); /* tope: nunca más de 10 s */
+  document.readyState === 'loading' ? addEventListener('DOMContentLoaded', prepara, { once: true }) : prepara();
+  setTimeout(() => { listo = true; meta = 1; }, 5000); /* tope: nunca más de 5 s */
+  const calcula = () => {};
 
   const llueve = (g) => {
     let capa = null; /* las columnas vienen ordenadas por capa: la fuente se cambia tres veces por cuadro, no una por columna */
@@ -144,7 +168,7 @@
     }
     for (const c of vis) { x.fillStyle = CARA[c.tipo]; poli(c.esq); x.fill(); }
     /* retícula grabada: N×N caracteres por cara, ubicados en el plano de la cara */
-    const N = 15, gf = Math.max(7, Math.round(S * 2 / N * .82));
+    const N = 12, gf = Math.max(7, Math.round(S * 2 / N * .82));
     x.font = `700 ${gf}px "JetBrains Mono", ui-monospace, Consolas, monospace`;
     const frente = [];
     for (const c of vis) {
@@ -208,19 +232,19 @@
     if (!listo) calcula();
     const tope = Math.min(1, (now - t0) / minimo); /* nunca más rápido que el mínimo: es un respiro, no un parpadeo */
     const objetivo = listo ? 1 : Math.min(meta, .96);
-    prog += (Math.min(objetivo, tope) - prog) * Math.min(1, dt * 3.2);
-    if (listo && tope >= 1 && prog > .995) prog = 1;
+    prog += (Math.min(objetivo, tope) - prog) * Math.min(1, dt * (listo ? 9 : 5));
+    if (listo && tope >= 1 && prog > .985) prog = 1;
     const pc = Math.round(prog * 100);
     barra.style.width = pc + '%'; num.textContent = String(pc).padStart(3, '0') + '%';
     if (pts && (tick++ % 20) === 0) pts.textContent = '.'.repeat(1 + (tick / 20 | 0) % 3);
     window.__lenis?.stop?.();
-    if (prog === 1 && !sale) sale = now + 450; /* el cubo lleno se sostiene un instante */
+    if (prog === 1 && !sale) sale = now + 220; /* el cubo lleno se sostiene un instante */
     let g = 0, corte = 0;
     if (sale && now > sale) {
       const q = (now - sale) / 1000;
       if (!franjas) { armaFranjas(); el.classList.add('sale'); }
-      g = Math.min(1, q / .3);                         /* 0–0,3 s: la señal se rompe */
-      if (q > .32) { el.classList.add('abre'); corte = Math.min(1.13, (q - .32) / .55); } /* 0,32–0,87 s: la página entra por franjas */
+      g = Math.min(1, q / .2);                         /* 0–0,2 s: la señal se rompe */
+      if (q > .2) { el.classList.add('abre'); corte = Math.min(1.13, (q - .2) / .45); } /* 0,2–0,7 s: la página entra por franjas */
       if (corte >= 1.13) return termina();
     }
     lluvia(dt); pinta(now / 1000, g, corte);
