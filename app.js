@@ -705,94 +705,80 @@ void main(){
   }
 }
 
-/* ---------- Trabajos: la pantalla se fija y la fila de demos corre hacia la derecha con el scroll, continua y suave.
-   La lava del hero no se corta: baja como capa de fondo, acompaña a las demos y se va antes del banner. ---------- */
+/* ---------- Trabajos (a la manera de Not Found): dos columnas desfasadas con parallax, coordenadas que giran con el scroll,
+   video al pasar el mouse, cursor propio y textos que suben enmascarados. Sin pin ni scroll horizontal. ---------- */
 {
-  const sec = $('.trabajos'), pin = sec && $('.t-pin', sec), pista = sec && $('.t-pista', sec);
-  if (pin && pista && window.gsap && window.ScrollTrigger && !quieto) {
-    gsap.registerPlugin(ScrollTrigger);
-    sec.classList.add('horiz');
-    const ps = $$('.panel', pista), sala = $('.sala', sec); let act = -1;
-    const dist = () => Math.max(0, pista.scrollWidth - sala.clientWidth);
-    const centro = () => { const sr = sala.getBoundingClientRect(), w = ps[0].offsetWidth, d0 = dist(), pr = d0 ? Math.min(1, Math.max(0, -gsap.getProperty(pista, 'x') / d0)) : 0, c = sr.left + w / 2 + (sr.width - w) * pr; let k = 0, m = 1e9;
-      ps.forEach((p, i) => { const r = p.getBoundingClientRect(), d = Math.abs(r.left + r.width / 2 - c); if (d < m) { m = d; k = i; } });
-      if (k !== act) { act = k; ps.forEach((p, i) => { p.classList.toggle('act', i === k); p.dispatchEvent(new Event(i === k ? 'prender' : 'apagar')); }); } };
-    gsap.to(pista, { x: () => -dist(), ease: 'none', onUpdate: centro,
-      scrollTrigger: { trigger: pin, start: 'top top', end: () => '+=' + Math.round(dist() * 1.15 + innerHeight * .25), pin: true, scrub: true, invalidateOnRefresh: true, onRefresh: centro } });
-    centro();
-    /* continuación de la lava del hero (tira hecha con ChatGPT a partir del final del hero): mismo tamaño,
-       misma posición, mismo flujo de ruido que el shader del hero, así los chorros siguen cayendo sin corte */
-    const tl = $('.t-lava', sec), ini = $('.inicio');
-    const SIGUE = `uniform vec2 R,P;uniform float T,Y,A,B,M;uniform vec4 I;uniform sampler2D F;uniform vec4 C[32];uniform float NE;
-void main(){vec2 px=vec2(gl_FragCoord.x,R.y-gl_FragCoord.y);vec2 u=(px-I.xy)/I.zw;
-float hy=.5+u.y*1.5625;vec2 q=vec2(u.x*5.5,hy*1.7-T*.16);float n1=fs(q),n2=fs(q*1.8+vec2(3.1,7.7));
-vec2 d=vec2(n1-.5,(n2-.5)*.7)*.05;
-/* la misma estela del cursor que el hero */
-vec2 s=gl_FragCoord.xy/R;float a=R.x/R.y;vec2 cd=vec2(0.),td=vec2(0.);
-for(int i=0;i<31;i++){if(float(i)>=NE)break;vec4 k0=C[i],k1=C[i+1];float k=min(k0.z,k1.z);if(k<=0.)continue;vec2 pa=(s-k0.xy)*vec2(a,1.),ba=(k1.xy-k0.xy)*vec2(a,1.);float hh=clamp(dot(pa,ba)/max(dot(ba,ba),1e-6),0.,1.);vec2 dv=pa-ba*hh;float r2=dot(dv,dv);float g=exp(-r2/.0032)*k;cd+=dv/(sqrt(r2)+.006)*g;td+=ba/max(length(ba),1e-4)*exp(-r2/.0034)*k;}
-d-=vec2(cd.x,-cd.y)*.0065+vec2(td.x,-td.y)*.011;d.y/=1.5625;vec2 w=u+d;
-float foco=smoothstep(1.25+.05*sin(T*.5),.25,length((s-P)*vec2(a*.62,1.)));
-vec3 c=texture2D(F,clamp(w,0.,1.)).rgb;c*=1.-smoothstep(0.,.1,max(-w.x,w.x-1.));c*=1.-smoothstep(0.,.02,-w.y);
-c=pow(vec3(c.r,c.g*.86,c.b*.85),vec3(1.12))*.95;c*=1.+(n2-.5)*.35;c*=mix(.8,1.,foco)*.95;
-float ex=min(s.x,1.-s.x);c*=smoothstep(0.,.16,ex*(M>.5?2.:1.))*.45+.55;
-float dy=px.y-Y;c*=smoothstep(0.,R.y*.22,dy)*.5+.5;
-
-c*=mix(1.,smoothstep(R.y,R.y*.45,px.y),B);
-c+=(hs(gl_FragCoord.xy+fract(T*.37)*91.)-.5)*.05;
-gl_FragColor=vec4(c,1.)*clamp(px.y/A,0.,1.);}`;
-    let L = null; try { L = tl && gl(tl, SIGUE, true); } catch (e) { console.warn(e); L = null; }
-    if (L && ini) {
-      const g = L.g, img = new Image(); img.src = 'piezas/lava-larga.jpg?v=43';
-      let ok = false, W = 0, H = 0, k = 1, mov = false, ix = 0, iw = 0, ih = 0, y0 = 0, sobra = 0, ov = 0;
-      img.decode().then(() => { g.bindTexture(g.TEXTURE_2D, g.createTexture()); [g.TEXTURE_MIN_FILTER, g.TEXTURE_MAG_FILTER].forEach(q => g.texParameteri(g.TEXTURE_2D, q, g.LINEAR)); [g.TEXTURE_WRAP_S, g.TEXTURE_WRAP_T].forEach(q => g.texParameteri(g.TEXTURE_2D, q, g.CLAMP_TO_EDGE)); g.texImage2D(g.TEXTURE_2D, 0, g.RGB, g.RGB, g.UNSIGNED_BYTE, img); ok = true; mide(); });
-      const mide = () => {
-        k = Math.min(devicePixelRatio || 1, 1.5) * .45; mov = innerWidth <= 600 || (innerWidth <= 900 && innerHeight > innerWidth);
-        const hw = ini.offsetWidth, hh = ini.offsetHeight; ov = mov ? 0 : Math.round(innerHeight * .2);
-        tl.style.top = -ov + 'px'; tl.style.height = 'calc(100% + ' + ov + 'px)';
-        W = tl.width = Math.round(tl.offsetWidth * k); H = tl.height = Math.round(tl.offsetHeight * k);
-        if (mov) {
-          /* en celular el hero apaga su lava antes del texto: acá vuelve a aparecer desde arriba */
-          iw = hw * 2.8; ix = hw * .5 - iw * .6; ih = iw * 1600 / 1536; y0 = -iw * .06;
-        } else {
-          /* misma escala y posición que la imagen del hero; la fila del borde de abajo del hero queda arriba */
-          const s = Math.max(hw / 1536, hh / 1024) * .9, hiw = 1536 * s, hih = 1024 * s, hix = hw - hiw + hw * .012, hiy = (hh - hih) * .62;
-          iw = hiw; ix = hix; ih = hiw * 1600 / 1536; y0 = (hiy - hh) + hih * .5 + ov;
-        }
-        sobra = Math.max(0, (y0 + ih) - tl.offsetHeight);
-        g.uniform2f(L.u('R'), W, H); g.uniform1f(L.u('M'), mov ? 1 : 0);
-        g.uniform1f(L.u('Y'), ov * k * (mov ? 0 : 1)); g.uniform1f(L.u('A'), (mov ? innerHeight * .35 : ov) * k);
-      };
-      const est = [], CK = new Float32Array(128); let ex = -9, ey = -9, gx = -9, gy = -9, qx = .5, qy = .5, mqx = .5, mqy = .5;
-      addEventListener('pointermove', e => { const r = tl.getBoundingClientRect(); ex = (e.clientX - r.left) / r.width; ey = 1 - (e.clientY - r.top) / r.height; if (!toca) { mqx = ex; mqy = ey; } if (gx < -1) { gx = ex; gy = ey; } }, { passive: true });
-      let vis = false; new IntersectionObserver(e => { vis = e[0].isIntersecting; }, { rootMargin: '25% 0px' }).observe(sec);
-      gsap.ticker.add(() => {
-        if (!ok || !vis) return;
-        const r = sec.getBoundingClientRect(), p = Math.min(1, Math.max(0, -r.top / Math.max(1, sec.offsetHeight - innerHeight)));
-        /* la cámara baja por la cascada mientras se recorre el portafolio */
-        const baja = sobra * p;
-        g.uniform4f(L.u('I'), ix * k, (y0 - baja) * k, iw * k, ih * k);
-        g.uniform1f(L.u('B'), gsap.parseEase('power1.in')(Math.max(0, (p - .55) / .45)));
-        const now = performance.now(), T = now / 1000;
-        if (toca || mov) { mqx = .55 + Math.sin(T / 2.6) * .2; mqy = .55 + Math.cos(T / 3.1) * .15; }
-        qx += (mqx - qx) * .04; qy += (mqy - qy) * .04; g.uniform2f(L.u('P'), qx, qy);
-        if (gx > -1 && ey > -.1 && ey < 1.1) { gx += (ex - gx) * .07; gy += (ey - gy) * .07; const u = est[est.length - 1], dd = u ? Math.hypot((gx - u.x) * W / H, gy - u.y) : 1;
-          if (dd > .005) { est.push({ x: gx, y: gy, t: now, v: Math.min(1, dd / .018) }); if (est.length > 32) est.shift(); } }
-        CK.fill(0); est.forEach((p, i) => { const a = (now - p.t) / 1100, e = Math.max(0, 1 - a), sube = Math.min(1, (now - p.t) / 260); CK[i * 4] = p.x; CK[i * 4 + 1] = p.y; CK[i * 4 + 2] = e * e * (3 - 2 * e) * sube * (.5 + .5 * p.v); });
-        while (est.length && now - est[0].t > 1200) est.shift(); g.uniform1f(L.u('NE'), Math.max(0, est.length - 1)); g.uniform4fv(L.u('C'), CK); g.uniform1f(L.u('T'), T);
-        L.dibuja();
+  const sec = $('.proyectos');
+  /* palabras con máscara: cada una es un .pm (recorta) con un .pi adentro (el que se mueve) */
+  const parte = el => {
+    if (el.dataset.dividido) return $$('.pi', el); el.dataset.dividido = '1';
+    const rec = n => [...n.childNodes].forEach(c => {
+      if (c.nodeType === 3) {
+        const f = document.createDocumentFragment();
+        c.textContent.split(/(\s+)/).forEach(t => { if (!t) return; if (/^\s+$/.test(t)) { f.append(' '); return; }
+          const m = document.createElement('span'), i = document.createElement('span'); m.className = 'pm'; i.className = 'pi'; i.textContent = t; m.append(i); f.append(m); });
+        c.replaceWith(f);
+      } else if (c.nodeType === 1 && c.tagName !== 'BR') rec(c);
+    });
+    rec(el); return $$('.pi', el);
+  };
+  if (sec) {
+    const items = $$('.p-item', sec), fijo = quieto || navigator.connection?.saveData;
+    /* video al pasar el mouse (en el celular: el que está en el centro de la pantalla) */
+    items.forEach(it => {
+      const v = $('video', it); if (!v || fijo) return;
+      const prende = () => { if (!v.getAttribute('src')) v.src = v.dataset.src; v.currentTime = 0; v.play().catch(() => {}); it.classList.add('on'); };
+      const apaga = () => { it.classList.remove('on'); v.pause(); };
+      if (toca) new IntersectionObserver(e => e[0].intersectionRatio > .7 ? prende() : apaga(), { threshold: [0, .7, 1], rootMargin: '-15% 0px -15% 0px' }).observe(it);
+      else { it.addEventListener('mouseenter', prende); it.addEventListener('mouseleave', apaga); it.addEventListener('focus', prende); it.addEventListener('blur', apaga); }
+    });
+    /* cursor propio sobre cada proyecto */
+    const cur = $('.p-cursor', sec);
+    if (cur && !toca && window.gsap) {
+      gsap.set(cur, { xPercent: -50, yPercent: -50 });
+      const sx = gsap.quickSetter(cur, 'x', 'px'), sy = gsap.quickSetter(cur, 'y', 'px'); let cx = 0, cy = 0, rq = 0;
+      const pinta = () => { rq = 0; sx(cx); sy(cy); };
+      addEventListener('pointermove', e => { cx = e.clientX; cy = e.clientY; if (!rq) rq = requestAnimationFrame(pinta); }, { passive: true });
+      items.forEach(it => { it.addEventListener('pointerenter', e => { cx = e.clientX; cy = e.clientY; pinta(); cur.classList.add('is-active'); }); it.addEventListener('pointerleave', () => cur.classList.remove('is-active')); });
+    }
+    /* coordenadas: el número de cada proyecto gira con el scroll (000.00 a 999.99), los decimales parpadean */
+    const figs = $$('.p-coord b', sec); let offs = [], pend = false;
+    const mide = () => { const t = sec.getBoundingClientRect().top; offs = figs.map(f => f.getBoundingClientRect().top - t); };
+    const gira = () => { pend = false; const y = scrollY;
+      figs.forEach((f, i) => { const lp = (((y + offs[i]) % 100) + 100) % 100; f.textContent = String(Math.floor(lp / 100 * 1000)).padStart(3, '0') + '.' + String(Math.floor(Math.random() * 100)).padStart(2, '0'); }); };
+    if (figs.length && !quieto) {
+      mide(); gira();
+      addEventListener('scroll', () => { if (!pend) { pend = true; requestAnimationFrame(gira); } }, { passive: true });
+      addEventListener('resize', () => { mide(); gira(); });
+      document.fonts?.ready.then(() => { mide(); gira(); });
+    } else figs.forEach((f, i) => { f.textContent = String(100 + i * 173 % 900).padStart(3, '0') + '.' + String(7 + i * 31 % 90).padStart(2, '0'); });
+    if (window.gsap && window.ScrollTrigger && !quieto) {
+      gsap.registerPlugin(ScrollTrigger);
+      /* parallax de columnas: cada una se mueve a su velocidad mientras la sección cruza la pantalla */
+      gsap.matchMedia().add('(min-width: 741px)', () => {
+        $$('.p-col', sec).forEach(col => { const m = +col.dataset.par || 0;
+          gsap.fromTo(col, { y: m * -.5 }, { y: m * .5, ease: 'none', scrollTrigger: { trigger: sec, start: 'top bottom', end: 'bottom top', scrub: true, invalidateOnRefresh: true } }); });
       });
-      addEventListener('resize', () => ok && mide());
+      /* textos: las palabras suben enmascaradas, power4.out, escalonadas (mismo ritmo que Not Found) */
+      const sube = (el, trigger, start, stagger = .125) => {
+        const w = parte(el); gsap.set(w, { yPercent: 120 });
+        ScrollTrigger.create({ trigger, start, once: true, onEnter: () => gsap.to(w, { yPercent: 0, duration: .95, stagger, ease: 'power4.out' }) });
+      };
+      document.fonts?.ready.then(() => {
+        $$('[data-parte]', sec).forEach(el => sube(el, el, 'top 88%', el.classList.contains('p-titulo') ? .125 : .06));
+        items.forEach(it => { const b = $('.p-barra .p-info', it); if (b) { const w = $$('.p-nom, .p-hint', b).flatMap(parte); gsap.set(w, { yPercent: 120 });
+          ScrollTrigger.create({ trigger: it, start: 'top 92%', once: true, onEnter: () => gsap.to(w, { yPercent: 0, duration: .95, stagger: .1, ease: 'power4.out' }) }); } });
+        ScrollTrigger.refresh();
+      });
     }
+  }
+  /* transición hacia VERMELION: la lluvia se descubre desde arriba a medida que el banner sube */
+  const ban = $('.banner-vrm');
+  if (ban && window.gsap && window.ScrollTrigger && !quieto) {
+    gsap.registerPlugin(ScrollTrigger);
+    gsap.fromTo(ban, { '--lv': 0 }, { '--lv': 1, ease: 'none', scrollTrigger: { trigger: ban, start: 'top bottom', end: 'top 10%', scrub: true } });
     /* si se baja muy rápido desde las demos, el scroll frena en VERMELION entero antes de seguir */
-    const ban = $('.banner-vrm');
-    /* transición portafolio → VERMELION: la lluvia se descubre desde arriba a medida que el banner sube,
-       y el portafolio se va hacia arriba y se apaga dentro de ella (todo atado al scroll, sin tiempos propios) */
-    if (ban) {
-      gsap.fromTo(ban, { '--lv': 0 }, { '--lv': 1, ease: 'none', scrollTrigger: { trigger: ban, start: 'top bottom', end: 'top 10%', scrub: true } });
-      gsap.to([$('.cabeza', sec), $('.sala', sec)], { yPercent: -12, autoAlpha: 0, ease: 'power1.in', stagger: .08,
-        scrollTrigger: { trigger: ban, start: 'top 92%', end: 'top 25%', scrub: true } });
-    }
-    if (ban) ScrollTrigger.create({ trigger: ban, start: 'top 85%', onEnter: s => {
+    ScrollTrigger.create({ trigger: ban, start: 'top 85%', onEnter: s => {
       if (window.__lenis && Math.abs(s.getVelocity()) > 1300) window.__lenis.scrollTo(ban, { duration: 1.3, lock: true, force: true, easing: t => 1 - Math.pow(1 - t, 3) });
     } });
   }
@@ -860,4 +846,5 @@ if (conGsap && !quieto) {
 }
 
 }
+
 })();

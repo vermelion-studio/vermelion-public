@@ -662,3 +662,55 @@ html.lenis,html.lenis body{height:auto}.lenis.lenis-smooth{scroll-behavior:auto!
 /* botón de sonido, estilo terminal */
 .sonido{position:fixed;right:clamp(12px,2vw,28px);bottom:clamp(12px,2svh,24px);z-index:60;font:500 12px/1 "JetBrains Mono",ui-monospace,Consolas,monospace;letter-spacing:.04em;color:#5cff86;background:#000c;border:1px solid #5cff8655;padding:8px 10px;cursor:pointer;backdrop-filter:blur(4px)}
 .sonido:hover,.sonido[aria-pressed=true]{border-color:#5cff86;text-shadow:0 0 8px #5cff8699}
+
+/* ============================================================
+   Lava fija + portafolio estilo Not Found (v46)
+   Identidad: guía de Lautaro (.claude/skills/vermelion-identidad)
+   ============================================================ */
+html{background:#000}
+
+.proyectos{position:relative;z-index:12;background:transparent;padding:clamp(90px,17svh,180px) var(--lado) clamp(90px,15svh,160px);overflow:clip;--ease:cubic-bezier(.25,1,.5,1)}
+.p-cabeza{display:flex;justify-content:space-between;align-items:flex-end;gap:clamp(20px,4vw,72px);margin-bottom:clamp(70px,13svh,150px)}
+.p-rot{font-family:"JetBrains Mono",ui-monospace,Consolas,monospace;font-weight:500;font-size:12px;letter-spacing:.08em;color:var(--luz);margin-bottom:clamp(14px,2.4svh,26px)}
+.p-titulo{font-family:"Archivo","Arial Black",Arial,sans-serif;font-weight:900;font-stretch:125%;font-variation-settings:"wdth" 125;text-transform:none;font-size:min(10vw,19svh,190px);line-height:.88;letter-spacing:-.05em;color:var(--berm)}
+.p-nota{flex:0 0 auto;max-width:25ch;font:500 12px/1.5 "JetBrains Mono",ui-monospace,Consolas,monospace;letter-spacing:.06em;text-transform:uppercase;color:var(--gris);padding-bottom:.6em}
+/* palabras enmascaradas: suben desde abajo */
+.pm{display:inline-block;overflow:hidden;vertical-align:top;padding:.14em 0 .12em;margin:-.14em 0 -.12em}.pi{display:inline-block;will-change:transform}
+
+.p-grid{display:grid;grid-template-columns:1fr 1fr;gap:clamp(28px,5vw,96px);align-items:start;position:relative}
+.p-col{display:flex;flex-direction:column;gap:clamp(60px,12svh,130px);will-change:transform}
+.p-col:nth-child(2){padding-top:clamp(90px,24svh,260px)}
+.p-item{display:flex;flex-direction:column;gap:12px;color:var(--luz)}
+.p-barra{position:relative;z-index:1;display:flex;align-items:center;justify-content:flex-start;gap:14px;font:500 12px/1 "JetBrains Mono",ui-monospace,Consolas,monospace;letter-spacing:.07em;text-transform:uppercase;white-space:nowrap}
+.p-info{display:flex;align-items:center;gap:12px;min-width:0}
+.p-flecha{color:var(--berm)}
+.p-nom{font-weight:500;color:var(--luz)}
+.p-cat{color:var(--berm)}
+.p-coord{display:inline-flex;color:var(--gris);font-variant-numeric:tabular-nums}
+.p-hint{color:var(--berm);transition:color .3s}
+.p-item:hover .p-hint,.p-item:focus-visible .p-hint{color:var(--luz)}
+.p-visual{position:relative;z-index:2;overflow:hidden;aspect-ratio:16/10;background:#000;box-shadow:inset 0 0 0 1px #ffffff1f}
+.p-visual img,.p-visual video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block}
+.p-visual img{transition:transform .6s var(--ease)}
+.p-item:hover .p-visual img{transform:scale(1.04)}
+.p-visual video{opacity:0;transition:opacity .6s var(--ease)}
+.p-item.on .p-visual video{opacity:1}
+.p-cursor{position:fixed;left:0;top:0;z-index:30;pointer-events:none;width:84px;height:84px}
+.p-cursor span{display:grid;place-items:center;width:100%;height:100%;background:var(--berm);color:#000;font:500 12px/1 "JetBrains Mono",ui-monospace,Consolas,monospace;letter-spacing:.08em;text-transform:uppercase;transform:scale(0);transition:transform .35s var(--ease)}
+.p-cursor.is-active span{transform:scale(1)}
+@media (hover:hover) and (pointer:fine){.p-item:hover{cursor:none}}
+@media (hover:none),(pointer:coarse){.p-cursor{display:none}}
+
+@media (max-width:740px){
+  .p-cabeza{flex-direction:column;align-items:flex-start;gap:18px}
+  .p-titulo{font-size:min(16vw,12svh)}
+  .p-nota{max-width:none;padding-bottom:0}
+  .p-grid{display:flex;flex-direction:column;gap:56px}
+  .p-col{display:contents}.p-col:nth-child(2){padding-top:0}
+  .p-item{order:var(--o)}
+  .p-barra{flex-wrap:wrap;row-gap:6px;white-space:normal}
+  .p-hint{transform:none}
+  .p-coord{display:none}
+}
+@media (prefers-reduced-motion:reduce){.pi{transform:none!important}}
+.marcha{z-index:13}
