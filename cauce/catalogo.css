@@ -4,10 +4,10 @@
 .p-titulo{font-size:min(11.5vw,20svh);line-height:.83;color:var(--tinta)}
 .p-rot,.folio,.p-hint,.p-disclaimer{font:500 clamp(12px,1vw,18px)/1.2 "JetBrains Mono",Consolas,monospace;color:var(--tinta);letter-spacing:-.035em;text-transform:uppercase}
 .p-rot{margin-bottom:2.2em}
-.p-nota{max-width:20ch;color:#faf7f2;font:700 clamp(22px,2.45vw,46px)/1 "Inter Tight",Arial,sans-serif;text-transform:none;letter-spacing:-.04em;margin-top:7%}
+.p-nota{max-width:20ch;color:#faf7f2;font:700 clamp(22px,2.17vw,46px)/1 "Inter Tight",Arial,sans-serif;text-transform:none;letter-spacing:-.04em;margin-top:7%}
 .p-disclaimer{margin:0 0 2.7em;max-width:50ch;color:#c8c5bf;font-size:clamp(11px,.87vw,15px)}
 .p-info{width:100%;gap:1.1vw;align-items:baseline}
-.p-nom{font-size:clamp(19px,2.6vw,56px);line-height:1.06;transition:color .35s}
+.p-nom{font-size:clamp(17px,2.3vw,50px);line-height:1.06;transition:color .35s}
 .p-hint{margin-left:auto;text-align:right;font-size:clamp(11px,.93vw,16px);white-space:normal}
 .p-barra{padding-top:1em;border-top:1px solid #ff381875}
 .p-item{gap:.88vw}
@@ -19,7 +19,7 @@
 @media(max-width:740px){
 .proyectos{padding-top:12svh}.p-cabeza{align-items:start;margin-bottom:36px}.p-titulo{font-size:16vw}
 .p-nota{margin:1em 0 0 12%;max-width:21ch;font-size:22px}.p-rot{font-size:11px}
-.p-item{width:100%;gap:9px}.p-info{display:grid;grid-template-columns:auto 1fr;gap:7px 12px}.p-hint{grid-column:2;margin:0;text-align:left}.p-nom{font-size:6.3vw}.folio{font-size:12px}
+.p-item{width:100%;gap:9px}.p-info{display:grid;grid-template-columns:auto 1fr;gap:7px 12px}.p-hint{grid-column:2;margin:0;text-align:left}.p-nom{font-size:5.6vw}.folio{font-size:12px}
 }
 @media(prefers-reduced-motion:reduce){.p-visual,.p-nom{transition:none}}
 
@@ -38,3 +38,4 @@
 @media(max-width:740px){.p-titulo{font-size:15vw}.p-nota{max-width:19ch}}
 
 @media(min-width:741px) and (max-width:1020px){.p-hint{font-size:10px}.p-info{gap:8px}.p-nom{font-size:2.45vw}}
+@media(min-width:741px){.p-col:nth-child(2){padding-top:calc(13.3vw + 6svh + 2em)}}
