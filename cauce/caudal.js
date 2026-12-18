@@ -85,7 +85,7 @@ function frame(now){
  pass.dibuja()
  if(!still.matches)request()
 }
-const original=new Image();original.src="piezas/hero-vermelion.webp";
+const original=new Image();original.src="piezas/hero-vermelion.webp?v=41";
 Promise.all([original.decode(),new Promise(resolve=>img.onload=resolve)]).then(()=>{
  for(const [i,image] of [img,original].entries()){g.activeTexture(g.TEXTURE0+i);g.uniform1i(pass.u(i?"origin":"F"),i)
  g.bindTexture(g.TEXTURE_2D,g.createTexture())

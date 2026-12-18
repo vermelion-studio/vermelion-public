@@ -195,7 +195,8 @@ if(window.gsap && window.ScrollTrigger && window.SplitText){
  })
  ScrollTrigger.refresh()
 }
-window.addEventListener('resize',init)
+/* al cambiar el tamaño se rearma una sola vez, cuando termina (en celular, la barra del navegador dispara muchos resize al scrollear) */
+let rz=0;window.addEventListener('resize',()=>{clearTimeout(rz);rz=setTimeout(init,150)})
 window.addEventListener('scroll',schedule,{passive:true})
 })
 function progress(){let r=document.getElementById('servicios').getBoundingClientRect();document.querySelector('.marcha').style.visibility=r.top<innerHeight-50&&r.bottom>0?'hidden':''}
