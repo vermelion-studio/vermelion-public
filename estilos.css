@@ -714,3 +714,14 @@ html{background:#000}
 }
 @media (prefers-reduced-motion:reduce){.pi{transform:none!important}}
 .marcha{z-index:13}
+
+/* Manifiesto */
+#mensaje{position:absolute;z-index:4;top:53%;left:5%;width:min(29vw,49svh);color:#fff6e9}
+#mensaje h1{all:unset;display:block;margin-left:-1.5%;width:102%}
+#mensaje img{display:block;width:100%}
+#mensaje p{font:500 clamp(15px,1.22vw,22px)/1.17 'Inter Tight',Arial,sans-serif;letter-spacing:-.02em;margin:clamp(14px,1.25vw,24px) 0 0;text-wrap:balance;max-width:18em}
+#mensaje i{display:block;font:italic 400 16px Georgia;margin-top:10px}
+@media(max-width:600px),(max-width:900px) and (orientation:portrait){#mensaje i{font-size:14px}#mensaje{width:67%;top:59%}#mensaje p{font-size:16px;width:118%}}
+
+.inicio .texto{pointer-events:none;height:calc(min(17.28vw,34.56svh,334.08px) + clamp(16px,2.6vh,28px) + clamp(20px,3.6vh,38px) + clamp(39.44px,2.9vw,46.4px) + 66px)}
+@media(max-width:600px),(max-width:900px) and (orientation:portrait){.inicio .texto{height:calc(min(19vw,16.13svh) + 206px)}}
