@@ -4,7 +4,7 @@ const quieto = matchMedia('(prefers-reduced-motion:reduce)').matches, tactil = m
 const v = new URL(import.meta.url).search;
 
 function recorrido(e) {
-  const tl = gsap.timeline({ defaults: { ease: 'sine.inOut' }, scrollTrigger: { trigger: sec, start: 'top top', end: 'bottom bottom', scrub: 1.1 } });
+  const tl = gsap.timeline({ defaults: { ease: 'sine.inOut' }, scrollTrigger: { trigger: sec, start: 'top top', end: 'bottom bottom', invalidateOnRefresh:true,scrub: 1.1 } });
   // 1. pelea: se arrastra y pierde terreno
   tl.to(e, { s: 1.35, vel: 1.1, cx: -.8, cy: 2.0, cz: 6.3, tx: -1.3, ty: -.05, tz: 1.1, duration: 28 }, 0)
     .to(e, { s: .55, vel: 1.4, aire: .55, cod: .04, cx: -.5, cy: 2.6, cz: 5.0, tx: -1.2, ty: -.25, tz: .95, duration: 20 }, 28)
@@ -25,18 +25,22 @@ function recorrido(e) {
     .to(e, { dist: 9, ease: 'power2.in', duration: 30 }, 120)
     .to(e, { luz: 0, duration: 8 }, 138)
     .to(e, { fig: 0, duration: 9 }, 141)
-  // 5. contacto, sobre negro
-    .set(fin, { visibility: 'visible' }, 151)
-    .from(fin.querySelectorAll('.pozo-titulo,.pozo-baj,.pozo-cta,.pozo-pie'), { autoAlpha: 0, y: 28, stagger: 1.2, duration: 7, ease: 'power2.out' }, 151)
-    .to({}, { duration: 4 }, 163);
-  return tl;
-}
 
+
+    .set(fin,{visibility:'visible'},149)
+    .to('.llegada',{autoAlpha:1,duration:4},149)
+    .from('.room',{opacity:0,duration:10},152)
+    .to(fin.querySelector('h2'),{autoAlpha:1,duration:7},154)
+    .to(fin.querySelector('.nota'),{autoAlpha:1,duration:7},156)
+    .to(fin.querySelector('footer'),{autoAlpha:1,duration:6},158)
+    .to({},{duration:4},164)
+  return tl
+}
 async function armar() {
   let m, anda = false, id = 0, n = 0, t0 = 0, lento = 0;
   const cuerpo = () => fetch(new URL('humanoide.bin' + v, import.meta.url)), opc = { tactil };
   let crear; try { const pide = cuerpo(); pide.catch(() => {}); [{ crear }] = await Promise.all([import('./agujero.js' + v), document.fonts.load('700 58px "JetBrains Mono"')]); m = await crear(lienzo, pide, opc); } catch (er) { console.warn('agujero:', er); }
-  if (!m) { recorrido({}); return; }
+  if (!m) { if (!quieto) recorrido({}); return; }
   window.__pozo = m; sec.classList.add('lista');
   // si el navegador pierde la placa de video, se arma de nuevo en el mismo punto
   lienzo.addEventListener('webglcontextlost', ev => { ev.preventDefault(); anda = false; cancelAnimationFrame(id); });
