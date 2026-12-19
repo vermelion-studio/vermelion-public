@@ -1,0 +1,16 @@
+/* Cierre de la portada: la escena del agujero y el contacto. Fuente en agencia/bocetos/agujero/fuente/ */
+.pozo{--lado:clamp(20px,5vw,92px);--rojo:#ff3418;position:relative;z-index:14;height:500svh;background:#000}
+.pozo-fijo{position:sticky;top:0;height:100svh;min-height:540px;overflow:hidden}
+.pozo canvas{position:absolute;inset:0;width:100%;height:100%;display:block;opacity:0;transition:opacity .8s}.pozo.lista canvas{opacity:1}
+.pozo-titulo{font-family:Archivo,sans-serif;font-weight:900;font-stretch:125%;color:var(--rojo);letter-spacing:-.045em;line-height:.9;text-transform:none}
+.contacto-fin{position:absolute;inset:0;padding:clamp(92px,15svh,130px) var(--lado) clamp(24px,5svh,44px);display:flex;flex-direction:column;visibility:hidden}
+.pozo-titulo{font-size:min(8.6vw,17svh);margin-left:-.04em}
+.pozo-baj{margin-top:clamp(18px,3.4svh,30px);font-size:clamp(17px,1.35vw,21px);line-height:1.35;letter-spacing:-.015em;max-width:25em}
+.pozo-cta{align-self:flex-start;margin-top:clamp(22px,4.2svh,38px);display:inline-flex;align-items:center;min-height:56px;padding:0 26px;background:var(--rojo);color:#000;font-weight:750;font-size:clamp(17px,1.3vw,20px);letter-spacing:-.02em;transition:background-color .2s}
+.pozo-cta:hover{background:#faf7f5}.pozo-cta:focus-visible{outline:3px solid #faf7f5;outline-offset:4px}
+.pozo-pie{margin-top:auto;display:flex;justify-content:space-between;align-items:baseline;gap:20px}
+.pozo-firma{font-family:Archivo,sans-serif;font-weight:900;font-stretch:125%;font-size:clamp(17px,1.6vw,24px);letter-spacing:-.04em}
+.pozo-ed{font:clamp(11px,.85vw,13px) 'JetBrains Mono',monospace;letter-spacing:.12em}
+@media (max-width:700px){.pozo{height:460svh}.pozo-titulo{font-size:13.2vw}.pozo-cta{align-self:stretch;justify-content:center}}
+@media (max-height:540px){.pozo-fijo{min-height:0}.contacto-fin{padding-top:76px;padding-bottom:16px}.pozo-baj{margin-top:10px}.pozo-cta{margin-top:12px;min-height:48px}}
+@media (prefers-reduced-motion:reduce){.pozo{height:200svh}.pozo-fijo{position:relative}.contacto-fin{position:absolute;top:100svh;height:100svh;visibility:visible}.pozo-fijo{height:200svh}.pozo canvas{height:100svh}}

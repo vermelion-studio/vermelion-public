@@ -14,7 +14,7 @@
 <style>@font-face{font-family:'Archivo';font-style:normal;font-weight:600 900;font-stretch:62% 125%;font-display:swap;src:url(letras/archivo-0.woff2) format('woff2');unicode-range:U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;}@font-face{font-family:'Inter Tight';font-style:normal;font-weight:400 800;font-display:swap;src:url(letras/inter-tight-1.woff2) format('woff2');unicode-range:U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;}@font-face{font-family:'JetBrains Mono';font-style:normal;font-weight:400;font-display:swap;src:url(letras/jetbrains-mono-2.woff2) format('woff2');unicode-range:U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;}@font-face{font-family:'JetBrains Mono';font-style:normal;font-weight:500;font-display:swap;src:url(letras/jetbrains-mono-2.woff2) format('woff2');unicode-range:U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;}@font-face{font-family:'VT323';font-style:normal;font-weight:400;font-display:swap;src:url(letras/vt323-3.woff2) format('woff2');unicode-range:U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;}</style>
 <link rel="stylesheet" href="carga.css?v=4">
 <link rel="stylesheet" href="estilos.css?v=49">
-<link rel="stylesheet" href="cauce/catalogo.css?v=48"><link rel="stylesheet" href="navbar.css?v=11">
+<link rel="stylesheet" href="cauce/catalogo.css?v=48"><link rel="stylesheet" href="navbar.css?v=11"><link rel="stylesheet" href="pozo/pozo.css?v=1">
 <script defer src="logo-vivo.js?v=4"></script><script defer src="navbar.js?v=8"></script></head>
 <body>
 <div id="carga" role="status" aria-label="Cargando la página">
@@ -159,6 +159,15 @@ header{top:max(46px,5svh);transform:translateY(16px)}
   </div>
   <div class="p-cursor" aria-hidden="true"><span>VER ↗</span></div>
 </section>
+<section class="pozo" id="contacto" aria-label="Contacto"><div class="pozo-fijo">
+  <canvas aria-hidden="true"></canvas>
+  <div class="contacto-fin">
+    <h2 class="pozo-titulo">ya estás<br>adentro.</h2>
+    <p class="pozo-baj">Contanos qué querés construir. Te contestamos nosotros.</p>
+    <a class="pozo-cta" href="https://wa.me/5491154704701?text=Hola%2C%20tengo%20algo%20en%20mente." target="_blank" rel="noopener">Escribinos por WhatsApp ↗</a>
+    <div class="pozo-pie"><span class="pozo-firma">VERMELION</span><span class="pozo-ed">BUENOS AIRES</span></div>
+  </div>
+</div></section>
 </main>
 
 <div class="marcha" aria-hidden="true"><span>01</span><i><b></b></i><span>03</span></div>
@@ -167,7 +176,8 @@ header{top:max(46px,5svh);transform:translateY(16px)}
 <script src="cauce/ScrollTrigger.min.js"></script>
 <script src="cauce/SplitText.min.js"></script>
 <script src="cauce/lenis.min.js"></script>
-<script src="app.js?v=48"></script>
+<script src="app.js?v=50"></script>
 <script src="cauce/escenas.js?v=63"></script>
-<script src="cauce/caudal.js?v=2"></script></body>
+<script src="cauce/caudal.js?v=2"></script>
+<script type="module" src="pozo/pozo.js?v=1"></script></body>
 </html>

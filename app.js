@@ -15,7 +15,7 @@ c=mix(c,vec3(.62,.03,.22),smoothstep(.10,.26,h));c=mix(c,vec3(.93,.10,.10),smoot
 c=mix(c,vec3(1.,.40,.06),smoothstep(.42,.60,h));c=mix(c,vec3(1.,.74,.16),smoothstep(.60,.74,h));
 c=mix(c,vec3(.30,1.,.22),smoothstep(.76,.88,h));return mix(c,vec3(.86,1.,.86),smoothstep(.90,1.,h));}
 `;
-const FONDO = `uniform vec2 R,P;uniform float T,M;uniform vec4 I;uniform vec3 K;uniform sampler2D F;uniform vec4 C[32];uniform float NE;
+const FONDO = `uniform vec2 R,P;uniform float T,M;uniform vec4 I;uniform vec3 K;uniform sampler2D F;uniform vec4 C[32];uniform float NE,B;
 vec3 tx(vec2 u){if(u.x<0.||u.x>1.||u.y<0.||u.y>1.)return vec3(0.);return texture2D(F,u).rgb;}
 void main(){vec2 px=vec2(gl_FragCoord.x,R.y-gl_FragCoord.y);vec2 u=(px-I.xy)/I.zw;
 float le=1.-smoothstep(0.,.06,max(max(.43-u.x,u.x-.975),max(.35-u.y,u.y-.55)));
@@ -26,8 +26,9 @@ vec2 s=gl_FragCoord.xy/R;float a=R.x/R.y;float corte=0.;vec2 cd=vec2(0.),td=vec2
 for(int i=0;i<31;i++){if(float(i)>=NE)break;vec4 k0=C[i],k1=C[i+1];float k=min(k0.z,k1.z);if(k<=0.)continue;vec2 pa=(s-k0.xy)*vec2(a,1.),ba=(k1.xy-k0.xy)*vec2(a,1.);float hh=clamp(dot(pa,ba)/max(dot(ba,ba),1e-6),0.,1.);vec2 dv=pa-ba*hh;float r2=dot(dv,dv);float g=exp(-r2/.0032)*k;cd+=dv/(sqrt(r2)+.006)*g;td+=ba/max(length(ba),1e-4)*exp(-r2/.0034)*k;corte=max(corte,exp(-r2/.00004)*k);}
 float pro=1.-le*.85;d-=(vec2(cd.x,-cd.y)*.0065+vec2(td.x,-td.y)*.011)*pro;
 float foco=smoothstep(1.25+.05*sin(T*.5),.25,length((s-P)*vec2(a*.62,1.)));
-float bl=smoothstep(.55,0.,foco)*.0055;vec3 c=tx(u+d);
-if(bl>.0003){vec3 acc=c;for(int i=0;i<12;i++){float fi=float(i);float an=fi*2.39996;float rr=sqrt((fi+.5)/12.)*bl;acc+=tx(u+d+vec2(cos(an),sin(an))*rr*vec2(1.,1.5));}c=acc/13.;}
+vec3 c=tx(u+d);
+float bl=B*smoothstep(.74,.93,u.x)*step(u.x,.975)*step(.35,u.y)*step(u.y,.487)*.0034;
+if(bl>.0002){vec3 acc=c;float le0=smoothstep(.2,.6,min(c.g,c.b)),lm=le0;for(int i=0;i<12;i++){float fi=float(i);float an=fi*2.39996;float rr=sqrt((fi+.5)/12.)*bl;vec3 m=tx(u+d+vec2(cos(an),sin(an))*rr*vec2(1.,1.5));acc+=m;lm+=smoothstep(.2,.6,min(m.g,m.b));}lm/=13.;c=mix(c,acc/13.,smoothstep(0.,.12,lm*(1.-lm)));}
 vec3 gr=pow(vec3(c.r,c.g*.86,c.b*.85),vec3(1.12))*.95;c=mix(gr,c,le);
 c*=1.+(n2-.5)*.35*fu;
 if(M>.5)c*=smoothstep(1.,.78,u.y);
@@ -61,9 +62,14 @@ const lienzo = async () => {
 };
 if (F) arte.decode().then(lienzo).then(cv => { const g = F.g; g.bindTexture(g.TEXTURE_2D, g.createTexture()); [g.TEXTURE_MIN_FILTER, g.TEXTURE_MAG_FILTER].forEach(k => g.texParameteri(g.TEXTURE_2D, k, g.LINEAR)); [g.TEXTURE_WRAP_S, g.TEXTURE_WRAP_T].forEach(k => g.texParameteri(g.TEXTURE_2D, k, g.CLAMP_TO_EDGE)); g.texImage2D(g.TEXTURE_2D, 0, g.RGBA, g.RGBA, g.UNSIGNED_BYTE, cv); listo = true; inicio.classList.add('gl'); medir(); }).catch(() => {});
 const estela = [], CU = new Float32Array(128);
-addEventListener('pointermove', e => { const r = inicio.getBoundingClientRect(); const x = e.clientX / r.width, y = 1 - (e.clientY - r.top) / r.height; if (!toca) { mx = x; my = y; }
+addEventListener('pointermove', e => { const r = inicio.getBoundingClientRect(); const x = e.clientX / r.width, y = 1 - (e.clientY - r.top) / r.height; if (!toca && y >= 0 && y <= 1) { mx = x; my = y; } /* fuera del hero no se sigue al cursor: si no, la luz queda corrida al volver */
+  if (e.clientX !== ux || e.clientY !== uy) { ux = e.clientX; uy = e.clientY; if (toca || x > .2 || y < 0 || y > 1 || Math.abs(r.top) > 8) lejos = 0; else if (!lejos) lejos = performance.now(); }
   cx = x; cy = y; if (fx < -1) { fx = x; fy = y; } }, { passive: true });
 let cx = -9, cy = -9, fx = -9, fy = -9;
+/* desenfoque del contorno de las últimas letras (ION): solo si el cursor se queda en el extremo izquierdo del hero. Al scrollear se apaga */
+let lejos = 0, borroso = 0, ux = -1, uy = -1;
+addEventListener('scroll', () => { lejos = 0; }, { passive: true });
+document.documentElement.addEventListener('pointerleave', () => { lejos = 0; });
 const medir = () => {
   if (!F || !listo) return; const k = Math.min(devicePixelRatio || 1, 1.5) * .75, r = inicio.getBoundingClientRect(), tx = $('.texto').getBoundingClientRect();
   const W = calor.width = Math.round(r.width * k), H = calor.height = Math.round(r.height * k);
@@ -82,13 +88,14 @@ const cuadro = now => {
   if (fx > -1 && cy > -.1 && cy < 1.1) { fx += (cx - fx) * .07; fy += (cy - fy) * .07; const u = estela[estela.length - 1], dd = u ? Math.hypot((fx - u.x) * calor.width / calor.height, fy - u.y) : 1;
     if (dd > .005) { estela.push({ x: fx, y: fy, t: now, v: Math.min(1, dd / .018) }); if (estela.length > 32) estela.shift(); } }
   CU.fill(0); estela.forEach((p, i) => { const a = (now - p.t) / 1100, e = Math.max(0, 1 - a), sube = Math.min(1, (now - p.t) / 260); CU[i * 4] = p.x; CU[i * 4 + 1] = p.y; CU[i * 4 + 2] = e * e * (3 - 2 * e) * sube * (.5 + .5 * p.v); });
-  F.g.uniform1f(F.u('NE'), Math.max(0, estela.length - 1)); F.g.uniform4fv(F.u('C'), CU); F.g.uniform1f(F.u('T'), quieto ? 12 : T); F.g.uniform2f(F.u('P'), px, py); F.dibuja();
+  const quiere = lejos && !mov && now - lejos > 500 ? 1 : 0; borroso += (quiere - borroso) * (quiere ? .04 : .14); if (borroso < .004) borroso = 0;
+  F.g.uniform1f(F.u('B'), borroso); F.g.uniform1f(F.u('NE'), Math.max(0, estela.length - 1)); F.g.uniform4fv(F.u('C'), CU); F.g.uniform1f(F.u('T'), quieto ? 12 : T); F.g.uniform2f(F.u('P'), px, py); F.dibuja();
 };
 let enVista = true, corre = false;
 /* tapado del todo por la pantalla siguiente: no se dibuja (ahorra GPU) y retoma solo al volver */
 const bucle = now => { if (!enVista || quieto) { corre = false; return; } if (inicio.style.visibility !== 'hidden') cuadro(now); requestAnimationFrame(bucle); };
 const arranca = () => { if (!corre && enVista && !quieto) { corre = true; requestAnimationFrame(bucle); } };
-new IntersectionObserver(e => { enVista = e[0].isIntersecting; arranca(); }).observe(inicio);
+new IntersectionObserver(e => { enVista = e[0].isIntersecting; if (!enVista) borroso = 0; arranca(); }).observe(inicio);
 let rz; addEventListener('resize', () => { clearTimeout(rz); rz = setTimeout(medir, 120); });
 document.fonts?.ready.then(medir); arranca();
 
