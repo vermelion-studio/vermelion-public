@@ -42,5 +42,10 @@ function update(){
 addEventListener('scroll',update,{passive:true})
 addEventListener('resize',update)
 update()
-
+/* barra de avance: sigue al scroll de Lenis cuadro por cuadro; sin Lenis (movimiento reducido), al scroll común */
+const avance=bar.querySelector('.vrm-avance'),lenis=window.__lenis
+const avanza=()=>{const t=document.documentElement.scrollHeight-innerHeight;avance.style.transform=`scaleX(${lenis?lenis.progress:t>0?Math.min(1,scrollY/t):0})`}
+lenis?lenis.on('scroll',avanza):addEventListener('scroll',avanza,{passive:true})
+addEventListener('resize',avanza)
+avanza()
 })()
