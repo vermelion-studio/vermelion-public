@@ -19,7 +19,7 @@ history.scrollRestoration = 'manual'; scrollTo(0, 0);
 await Promise.all(['18px VT323', '400 16px "JetBrains Mono"', '900 expanded 100px Archivo', '900 100px Archivo', '900 extra-condensed 100px Archivo', '700 40px Archivo', '650 40px Archivo', '750 semi-condensed 40px Archivo', '450 16px "Inter Tight"', '400 11px "JetBrains Mono"'].map(f => document.fonts.load(f, 'Vé'))).catch(() => {});
 // primero la marca, que muestra la carga; mientras, se arma lo que sigue
 const senalLista = crear($('#senal')); senalLista.catch(() => {});
-let marcaLista, sigue; const armado = new Promise(r => marcaLista = r), termina = new Promise(r => sigue = r), sinGL = e => { raiz.classList.add('sin-gl'); document.body.classList.remove('cargando'); lenis?.start(); throw e; };
+let marcaLista, sigue; const armado = new Promise(r => marcaLista = r), termina = new Promise(r => sigue = r), sinGL = e => { window.__emergencia(e); lenis?.start(); throw e; };
 const MARCA = crearMarca({ len: lenis, alCambiar: n => {
   document.querySelector('.contacto-fin').dataset.nombre = n === 'vermelion' ? '' : n;
   VEN.llama(n);
@@ -194,7 +194,7 @@ function cuadro() {
   else { obras.forEach(o => { if (!o.v.paused) o.v.pause(); o.e.style.pointerEvents = 'none'; }); pone($('.fila'), 0); $('.raya').style.transform = 'scaleX(0)'; if (mn?.dentro) mn.sale(); }
   const ro = !!sobre && !tactil; if (ro !== rotOn) { clase(rot, 'on', ro); if (ro) { mrot.golpe(); rx = M.tx; ry = M.ty; } rotOn = ro; } if (ro) { rx = mz(rx, M.tx, 1 - Math.exp(-dt * 14)); ry = mz(ry, M.ty, 1 - Math.exp(-dt * 14)); rot.style.transform = `translate3d(${rx + 24}px,${ry + 14}px,0)`; }
 }
-sigue(); marca = await MARCA.catch(sinGL); medir(); marca.medir(); lenis?.start(); gsap.ticker.add(() => { if (!document.hidden) cuadro(); }); raiz.classList.add('listo');
+sigue(); marca = await MARCA.catch(sinGL); medir(); marca.medir(); lenis?.start(); let fallos = 0; gsap.ticker.add(() => { if (document.hidden || fallos > 30) return; try { cuadro(); fallos = 0; } catch (e) { if (!fallos++) window.__anota(e); if (fallos > 30) window.__emergencia(e); } }); raiz.classList.add('listo'); raiz.classList.remove('sin-gl');
 window.__t = { viaje, vuelve, S, L, SEC, caja, medir, textos, cuadro, donde, avance, LUG, marca, get PUB() { return PUB; }, visor, VEN, get listas() { return !ARMA.length; } };
 // Si la placa de video corta el dibujo, la página vuelve a cargar y sigue en el mismo lugar. Una vez por minuto como mucho.
 { const K = 'vrm-vuelve'; let g = null; try { g = JSON.parse(sessionStorage.getItem(K)); } catch {}

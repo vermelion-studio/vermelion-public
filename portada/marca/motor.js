@@ -245,7 +245,7 @@ export class Motor {
   static crear(raiz) { return Motor.pedido ||= Motor.nuevo(raiz); }
   static async nuevo(raiz) {
     await Promise.all(['18px VT323', '900 expanded 100px Archivo', '900 extra-condensed 100px Archivo', '690 40px "Inter Tight"', '450 16px "Inter Tight"', '400 11px "JetBrains Mono"', '700 11px "JetBrains Mono"'].map(f => document.fonts.load(f, 'Vé'))).catch(() => {});
-    const m = new Motor(), im = new Image(); im.src = raiz + 'umbral.svg'; await im.decode(); await m.armar(im); return m;
+    const m = new Motor(), im = new Image(); await new Promise((si, no) => { im.onload = si; im.onerror = () => no(new Error('umbral.svg')); im.src = raiz + 'umbral.svg'; }); /* sin decode(): con un svg no anda igual en todos los navegadores */ await m.armar(im); return m;
   }
   async armar(im) {
     const c = this.c = document.createElement('canvas'), gl = this.gl = c.getContext('webgl2', { alpha: true, antialias: false, preserveDrawingBuffer: true, powerPreference: 'high-performance' }); if (!gl) throw new Error('sin WebGL2');

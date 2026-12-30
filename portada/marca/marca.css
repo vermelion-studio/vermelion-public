@@ -131,3 +131,10 @@ a.cmd{cursor:pointer}a.cmd:hover{color:var(--rojo)}
 .residual label:after{content:'';position:absolute;right:0;top:calc(50% - 5px);width:10px;height:10px;background:#ff3418}
 .residual i{position:absolute;bottom:100%;font:15px VT323,monospace;color:#ccc}
 @media(max-width:760px){.residual{inset-inline:14px;bottom:4svh;grid-template-columns:1fr auto;grid-template-rows:1fr auto auto}.residual label,.residual span:last-child{grid-column:1/-1}.residual span:last-child{text-align:left;margin-top:5px;font-size:13px}.residual input{width:100%}.residual:focus-within{grid-template-rows:auto auto 1fr}.residual:focus-within label{margin-top:14px}.residual:focus-within span:last-child{display:none}}
+
+/* sin placa de video: el inicio en imagen, los servicios en texto y los trabajos con su foto */
+.respaldo{display:none}.sin-gl .respaldo{display:grid;gap:40px;padding:0 var(--lado) 18svh}.sin-gl .respaldo a{color:#f5f1e8;text-decoration:none;font:900 34px/1 Archivo;font-stretch:125%;letter-spacing:-.035em}.sin-gl .respaldo img{display:block;width:100%;height:auto;margin-bottom:12px}
+.sin-gl #inicio{background:#000 url(../pantalla/inicio-celu.webp) center/cover}.sin-gl #inicio .fj{background:none}.sin-gl h1{clip-path:inset(50%)}.sin-gl #inicio canvas{display:none}
+.sin-gl .portfolio{min-height:0!important;height:auto!important}.sin-gl .portfolio .fija{position:static;height:auto;min-height:0;padding:10svh 0 5svh}
+@media (min-width:761px){.sin-gl #inicio{background-image:url(../pantalla/inicio-compu.webp)}.sin-gl .respaldo{grid-template-columns:repeat(3,1fr)}}
+.sin-gl #config{display:none}
