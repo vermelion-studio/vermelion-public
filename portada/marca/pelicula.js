@@ -1,0 +1,16 @@
+// Abre una película en un hilo aparte: de cada cuadro saca solo la luz, la deja en varios tamaños (para verla de lejos sin que titile) y la manda lista para la placa.
+// Así, mientras se baja por la entrada, la página no decodifica nada: solo recibe.
+const RANGO = Uint8Array.from({ length: 256 }, (_, i) => Math.min(255, Math.max(0, (i - 16) * 255 / 219)));
+const mitad = (a, w, h, o, W, H) => { for (let y = 0; y < H; y++) { const p = Math.min(h - 1, y * 2) * w, r = Math.min(h - 1, y * 2 + 1) * w; for (let x = 0; x < W; x++) { const c = Math.min(w - 1, x * 2), d = Math.min(w - 1, c + 1); o[y * W + x] = (a[p + c] + a[p + d] + a[r + c] + a[r + d] + 2) >> 2; } } };
+let libre = () => {}, van = 0;
+onmessage = async ({ data }) => { if (data === 1) { van--; return libre(); } try { await abre(data.url, data.niveles); } catch (e) { postMessage({ error: e.message || String(e) }); } };
+async function abre(url, NV) {
+  const b = await (await fetch(url)).arrayBuffer(), d = new DataView(b), y = new Uint8Array(b), busca = (s, de = 4) => { const c = [...s].map(q => q.charCodeAt(0)); for (let i = de; i < y.length - 4; i++) if (y[i] === c[0] && y[i + 1] === c[1] && y[i + 2] === c[2] && y[i + 3] === c[3]) return i; return -1; };
+  const sd = busca('stsd'), av = busca('avcC', sd), a1 = busca('avc1', sd), sz = busca('stsz'), co = busca('stco'), w = d.getUint16(a1 + 28), h = d.getUint16(a1 + 30), q = d.getUint32(sz + 12), ex = d.getUint32(sz + 8), cod = 'avc1.' + [5, 6, 7].map(i => y[av + i].toString(16).padStart(2, '0')).join('');
+  const c = { codec: cod, description: y.slice(av + 4, av - 4 + d.getUint32(av - 4)), codedWidth: w, codedHeight: h, optimizeForLatency: true, hardwareAcceleration: 'prefer-software' }; if (!(await VideoDecoder.isConfigSupported(c)).supported) throw Error('sin decodificador');
+  const T = [[w, h]]; while (T.length < NV) T.push(T.at(-1).map(v => Math.max(1, v >> 1))); const total = T.reduce((s, [a, b]) => s + a * b, 0); postMessage({ w, h, q, T });
+  let bu = null, i = 0, fila = Promise.resolve();
+  const luz = async (k, f) => { const nb = f.allocationSize(); if (!bu || bu.length < nb) bu = new Uint8Array(nb); const [{ offset, stride }] = await f.copyTo(bu), full = f.colorSpace?.fullRange, o = new Uint8Array(total); f.close(); for (let y = 0; y < h; y++) { const s = offset + (h - 1 - y) * stride, e = y * w; if (full) o.set(bu.subarray(s, s + w), e); else for (let x = 0; x < w; x++) o[e + x] = RANGO[bu[s + x]]; } let p = 0; for (let n = 1; n < NV; n++) { const [a, b] = T[n - 1], [A, B] = T[n], s = p + a * b; mitad(o.subarray(p, s), a, b, o.subarray(s, s + A * B), A, B); p = s; } van++; postMessage({ i: k, b: o.buffer }, [o.buffer]); };
+  await new Promise((si, no) => { const v = new VideoDecoder({ output: f => { const k = i++; fila = fila.then(() => luz(k, f)).then(() => { if (k === q - 1) { v.close(); si(); } }).catch(no); }, error: no }); v.configure(c);
+    (async () => { for (let k = 0, p = d.getUint32(co + 12); k < q; k++) { const t = ex || d.getUint32(sz + 16 + k * 4); v.decode(new EncodedVideoChunk({ type: k ? 'delta' : 'key', timestamp: k * 33333, data: y.subarray(p, p + t) })); p += t; while (v.state === 'configured' && (v.decodeQueueSize > 3 || van > 8)) await new Promise(r => { libre = r; setTimeout(r, 8); }); if (v.state !== 'configured') return; } v.flush().catch(() => {}); })(); });
+}

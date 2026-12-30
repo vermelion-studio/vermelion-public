@@ -1,0 +1,96 @@
+/* Tres tamaños: 16 px para leer, 11 px para los datos y una sola cosa grande por pantalla.
+   Tres columnas que no se mueven: 2.2, 35.2 y 68.2 por ciento del ancho, las mismas de las pestañas.
+   El rojo va solo en lo que está pasando. */
+:root{--lado:2.2vw;--c2:35.2vw;--c3:68.2vw;--c5:43.4vw;--alto:116px;--pie:3.2svh;--leo:clamp(15px,1.042vw,21px);--dato:clamp(10.5px,.72vw,14px);--rojo:#ff3418;--crema:#f5f1e8;--g1:#a39e93;--g2:#77736a;--linea:rgba(245,241,232,.2);--tinta:var(--crema);--fondo:#000;--acento:var(--rojo)}
+*{box-sizing:border-box;margin:0;padding:0}html{overflow-x:clip;background:#000;-webkit-text-size-adjust:100%}
+body{background:#000;color:var(--tinta);font:450 var(--leo)/1.36 'Inter Tight',Arial,sans-serif;letter-spacing:-.012em;-webkit-font-smoothing:antialiased;overflow-x:clip}
+a{color:inherit;text-decoration:none}h1,h2,h3{font:inherit;letter-spacing:inherit}ol{list-style:none}button{font:inherit;letter-spacing:inherit;color:inherit;background:none;border:0;border-radius:0;cursor:none;outline:0}
+#senal{position:fixed;inset:0;width:100%;height:100lvh;z-index:0;background:#000}#plano{position:fixed;left:0;top:0;width:100%;z-index:1;pointer-events:none;visibility:hidden}
+main{position:relative;z-index:1}.fija{position:sticky;top:0;height:100svh;min-height:520px;overflow:clip}.fija>*{position:absolute}
+.sr,h1{position:absolute!important;clip-path:inset(50%);white-space:nowrap;pointer-events:none}.sin-gl h1{clip-path:none;font:900 7.2vw/.9 Archivo;top:20svh;left:var(--lado);color:var(--rojo)}
+.maq{font:22px/1 VT323,monospace;letter-spacing:.01em}.dato{font:400 var(--dato)/1 'JetBrains Mono',monospace;letter-spacing:.01em;color:var(--g2)}.solo-cel{display:none}
+#vrm-bar{background:none;border:0}#vrm-bar:before{content:"";position:absolute;inset:0;z-index:-1;background:#000;opacity:0}:is(.en-servicios,.pozo-ya) #vrm-bar:before{opacity:1}
+
+/* cada letra: escondida, buscada entre signos o encontrada */
+.w{white-space:nowrap;display:inline-block;text-indent:0}.c{font-style:inherit;display:inline-block;position:relative}
+.co{opacity:0}.cs{-webkit-text-fill-color:transparent}.cs:after{content:attr(data-s);position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);font:400 1.06em/1 VT323,monospace;letter-spacing:0;-webkit-text-fill-color:currentColor;opacity:.62}
+[data-en]:not(.dentro){pointer-events:none}
+
+/* un link va entre corchetes: se abren, el renglón se invierte y se vuelve a escribir */
+.link{display:inline-block;position:relative;padding:.3em .6em;white-space:nowrap;background:linear-gradient(var(--acento),var(--acento)) 0 50%/0 1.42em no-repeat;transition:background-size .28s steps(9)}
+.link:before,.link:after{position:absolute;top:.3em;transition:transform .28s steps(5),opacity .01s}.link:before{content:"[";left:0}.link:after{content:"]";right:0}.link[data-en]:not(.dentro):before{opacity:0;transform:translateX(50px)}.link[data-en]:not(.dentro):after{opacity:0;transform:translateX(-50px)}
+.link:is(:hover,:focus-visible){outline:0;color:#000;background-size:100% 1.42em}.link:is(:hover,:focus-visible):before{transform:translateX(-.5em);color:var(--acento)}.link:is(:hover,:focus-visible):after{transform:translateX(.5em);color:var(--acento)}
+.viva{font-family:Archivo,sans-serif;font-weight:900;font-variation-settings:"wght" 900,"wdth" 125;letter-spacing:-.05em;line-height:.86;white-space:nowrap}.viva b{font-weight:inherit;display:inline-block}
+
+/* Cómo se pasa de una pantalla a la otra. Las que bajan, bajan. Las de esta lista empiezan mientras la anterior sigue fija: ahí hay un paso trabajado. */
+:is(.solo,.codigo,.estudio,.portfolio){margin-top:-100svh;position:relative}
+.firma{height:235svh}.solo{height:230svh}.siempre{height:240svh}.codigo{height:430svh}.estudio{height:1201svh}.portfolio{height:520svh}
+
+/* lo que comparten: un título chico a la izquierda y, en la tercera columna, un párrafo con su link */
+/* Los nuevos párrafos se mantienen dentro de la columna original. */
+@media(min-width:761px){.ti,.vp{max-width:29vw}}
+@media(max-width:760px){.ti,.vp{max-width:calc(100vw - 2 * var(--lado))}}
+.ti{left:var(--lado);top:var(--alto)}.tercio{left:var(--c3);top:var(--alto);width:min(25em,calc(100vw - var(--c3) - var(--lado) - 1vw))}
+.pa{text-indent:3.2em;text-wrap:pretty}.tercio .link{margin:1em 0 0 -.05em}
+/* la fila de abajo: una palabra por columna. Tocarla la elige */
+.pasos{left:var(--lado);right:var(--lado);bottom:var(--pie);display:grid;grid-auto-flow:column;grid-auto-columns:1fr;border-top:1px solid transparent;padding-top:.72em;background:linear-gradient(var(--linea),var(--linea)) 0 0/0 1px no-repeat;transition:background-size .8s steps(30)}.pasos.dentro{background-size:100% 1px}
+.pasos li{position:relative;white-space:nowrap}.pasos button{color:var(--g2);transition:color .25s;white-space:nowrap}.pasos button:is(.on,:hover,:focus-visible){color:var(--crema)}
+.pasos.dentro li:before{content:"";position:absolute;left:0;top:calc(-.72em - 1px);height:1px;width:calc(46%*var(--a,0));background:var(--rojo)}
+
+/* los tres servicios son tres pestañas del mismo programa */
+.pestanas{position:fixed;z-index:3;left:0;right:0;top:46px;height:49px;padding:0 var(--lado);background:#000;display:grid;grid-template-columns:calc(var(--c2) - var(--lado)) calc(var(--c3) - var(--c2)) 1fr;visibility:hidden;clip-path:inset(0 100% 0 0);transition:clip-path .4s steps(14),visibility 0s .4s}.pestanas.on{visibility:visible;clip-path:inset(0);transition:clip-path .7s steps(26)}
+.pestanas a{--p:0;display:flex;align-items:center;gap:.6em;font:900 clamp(13px,.98vw,19px)/1 Archivo;font-variation-settings:"wght" 900,"wdth" 125;letter-spacing:-.035em;color:var(--g2);border-bottom:1px solid var(--linea);position:relative;padding-bottom:0;transition:color .25s}.pestanas img{width:auto;height:.74em;opacity:.5}.pestanas b{font-weight:inherit}
+.pestanas a:after{content:"";position:absolute;left:0;right:0;bottom:-1px;height:1px;background:var(--rojo);transform:scaleX(var(--p));transform-origin:0 50%}.pestanas a:is(.on,:hover,:focus-visible){color:var(--crema);outline:0}.pestanas a:is(.on,:hover,:focus-visible) img{opacity:1}
+
+/* 2 · automatización */
+.cuenta{color:var(--g1);width:13em;margin-top:.9em}.cuenta b{font-weight:inherit;color:var(--rojo)}
+.hora{left:var(--lado);top:52%;transform:translateY(-50%);display:flex;align-items:center;gap:.8em;color:var(--rojo)}.hora i{width:5px;height:5px;background:var(--rojo)}.hora b{font-weight:400}.hora:not(.on){visibility:hidden}
+.palabra{left:var(--c2);width:33vw;top:calc(var(--alto) + 14px);bottom:9svh}.palabra b{position:absolute;left:0;top:0;font:750 100px/1 Archivo;font-stretch:87.5%;letter-spacing:0;color:var(--rojo);transform-origin:0 0;visibility:hidden;white-space:pre}.palabra.ida b{visibility:hidden!important}.pie{display:inline-block;width:0;height:0}
+
+/* 3 · software y apps */
+.dice{left:var(--c3);top:0;line-height:1.3}.dice .g{color:var(--g2)}
+/* el cuadro: encuadra la palabra, toma la medida de cada pantalla, contiene el mosaico y al final enmarca los proyectos */
+.cuadro{position:fixed;left:0;top:0;z-index:2;pointer-events:none;visibility:hidden;border:1px solid var(--crema)}
+.cuadro u{position:absolute;width:21px;height:21px;margin:-11px;opacity:0;background:linear-gradient(var(--crema),var(--crema)) 50%/1px 100% no-repeat,linear-gradient(var(--crema),var(--crema)) 50%/100% 1px no-repeat}.cuadro.cruces u{opacity:1}.cuadro u:nth-of-type(1){left:0;top:0}.cuadro u:nth-of-type(2){left:100%;top:0}.cuadro u:nth-of-type(3){left:0;top:100%}.cuadro u:nth-of-type(4){left:100%;top:100%}
+
+/* el estudio */
+/* dónde está cada publicidad lo decide publicidad.js: acá solo se las puede tocar */
+.cu{left:0;top:0;width:0;height:0;display:block}.cu:not(.on){pointer-events:none}.cu.on:focus-visible{outline:1px solid var(--rojo);outline-offset:5px}
+.cap{left:0;top:0;cursor:none;white-space:nowrap}
+.cap b,.cap .cd,.cap .cs2{display:block}.cap b{font-weight:450;line-height:1.2}.cap .cd{font:400 var(--dato)/1.45 'JetBrains Mono',monospace;color:var(--g1);margin-top:.35em}.cap .cs2{font:400 20px/1 VT323,monospace;margin-top:.8em}.cap:hover .cs2,.cu:is(:hover,:focus-visible)+.cap .cs2{color:var(--rojo)}
+/* la publicidad entera */
+.visor{position:fixed;inset:0;z-index:10000;background:#000;background:rgba(0,0,0,0);transition:background .4s}.visor.on{background:#000}.visor[hidden]{display:none}
+.vp2{position:absolute;left:50%;top:50%;height:min(86svh,calc(92vw*16/9));aspect-ratio:9/16;margin:0;translate:-50% -50%;transform-origin:0 0;outline:0}.vp2 video{display:block;width:100%;height:100%;object-fit:cover}.vp2:focus-visible{outline:1px solid var(--rojo);outline-offset:5px}
+.vn,.vc,.ve,.vl{position:absolute;opacity:0;transition:opacity .25s .2s}.visor.on :is(.vn,.vc,.ve,.vl){opacity:1}.vn{left:var(--lado);top:16px}.vc{right:var(--lado);top:14px;font:400 23px/1 VT323,monospace}.vc:is(:hover,:focus-visible){color:var(--rojo)}.ve{left:var(--lado);bottom:20px;font:400 20px/1 VT323,monospace;color:var(--g1)}
+.vl{left:0;right:0;bottom:0;height:2px}.vl i{display:block;height:100%;background:var(--rojo);transform:scaleX(0);transform-origin:0 50%}
+
+/* proyectos: uno por vez, en el centro */
+.portfolio .nombre{font-size:clamp(34px,3.9vw,84px);left:var(--lado);top:10.4svh;z-index:2;pointer-events:none}
+.raya{left:var(--lado);right:var(--lado);height:1px;background:var(--crema);opacity:.4;transform:scaleX(0);transform-origin:0 50%}
+.vp{left:var(--lado);transform:translateY(-100%);padding-bottom:9px}.fila{left:var(--lado);right:var(--lado);height:0;line-height:1.24}.rueda{position:absolute;top:9px;height:1.24em;overflow:hidden}.rueda span{position:absolute;left:0;top:0;white-space:nowrap;line-height:1.24}.r1{left:0;width:4em}.r2{left:5.6vw;width:16em}.r3{pointer-events:auto;cursor:none;left:calc(75.4vw - var(--lado));width:12em;height:3.9em}.r4{right:0;width:11em}.r4 span{left:auto;right:0}
+.carta{position:absolute;left:0;top:0;font-size:0;outline-offset:6px}.portfolio nav{inset:0}
+.rotulo{position:fixed;left:0;top:0;z-index:4;pointer-events:none;background:var(--rojo);color:#000;padding:2px 8px 4px;clip-path:inset(0 100% 0 0);transition:clip-path .2s steps(6)}.rotulo.on{clip-path:inset(0)}
+.pozo{z-index:3}
+.sin-gl :is(.solo,.codigo,.estudio,.portfolio){margin-top:0}.sin-gl main section:not(.pozo){height:auto}.sin-gl :is(.firma,.estudio){display:none}
+
+@media (prefers-reduced-motion:reduce){.cuenta{display:none}}
+@media (max-width:960px){.pestanas{top:48px}}
+@media (max-width:760px){
+:root{--lado:4.1vw;--c5:18vw;--alto:106px;--leo:15.5px;--dato:11px}.solo-pc{display:none}.solo-cel{display:inline}#vrm-bar{background:#000}
+.pestanas{height:38px;grid-template-columns:auto auto auto;gap:0}.pestanas a{font-size:min(12.6px,3.25vw);white-space:nowrap}.pestanas a:nth-child(2){justify-content:center}.pestanas a:nth-child(3){justify-content:flex-end}.pestanas img{display:none}
+.siempre .tercio{top:auto;bottom:var(--pie)}
+.codigo .tercio{top:calc(var(--alto) + 3.1em)}
+.ti br{display:none}.tercio{left:var(--lado);right:var(--lado);width:auto;top:calc(var(--alto) + 2em)}.tercio .link{margin-top:.5em}
+/* en el celular la fila es una oración */
+.pasos{display:block;padding-top:.6em}.pasos li{display:inline}.pasos.dentro li:before{display:none}.pasos button{display:inline;padding:.12em 0}
+.cuenta{margin-top:0}.solo .ti{right:var(--lado)}.solo .cuenta{position:absolute;left:0;top:calc(100svh - var(--alto) - var(--pie) - 1.36em);width:auto}.hora{left:auto;right:var(--lado);top:auto;bottom:var(--pie);transform:none;line-height:calc(var(--leo)*1.36)}
+.palabra{left:var(--lado);right:var(--lado);width:auto;top:24svh;bottom:22svh}
+.dice{left:var(--lado)}
+.cb{text-align:right}
+.vp2{height:min(84svh,calc(92vw*16/9))}
+.portfolio .nombre{font-size:9.4vw;top:12svh}.r2{left:3em}.r3{left:auto;right:0;width:9em;text-align:right}.r3 span{left:auto;right:0}.r4{top:calc(9px + 1.3em);right:auto;left:3em;width:14em}.r4 span{right:auto;left:0}
+}
+@media (max-width:760px) and (max-height:690px){.tercio .pa{display:none}}
+
+#vrm-bar{opacity:var(--barra-hero,1)}
+.en-marca #vrm-bar{visibility:hidden;pointer-events:none}
