@@ -104,9 +104,11 @@ export async function crear(lienzo) {
   const pide = fs => { const p = gl.createProgram(), f = sh(gl.FRAGMENT_SHADER, fs); gl.attachShader(p, vs); gl.attachShader(p, f); gl.linkProgram(p); return [p, f]; };
   const prog = (nom, [p, f]) => { if (!gl.getProgramParameter(p, gl.LINK_STATUS)) throw new Error(nom + ' ' + gl.getProgramInfoLog(p) + gl.getShaderInfoLog(f) + gl.getShaderInfoLog(vs));
     const u = {}; for (let i = 0; i < gl.getProgramParameter(p, gl.ACTIVE_UNIFORMS); i++) { const n = gl.getActiveUniform(p, i); u[n.name.replace('[0]', '')] = [gl.getUniformLocation(p, n.name), n.type]; } return { p, u }; };
+  const letra = document.fonts.load('18px VT323', 'Vé').catch(() => {});
   const Q = Object.entries({ palabra: PALABRA, carta: CARTA, luz: LUZ, ruido: RUIDO }).map(([n, fs]) => [n, pide(fs)]);
   while (K && !Q.every(([, [p]]) => gl.getProgramParameter(p, K) || gl.isContextLost())) await new Promise(r => setTimeout(r, 12)); // preguntar antes de que la placa termine congela la página
   const P = Object.fromEntries(Q.map(([n, q]) => [n, prog(n, q)]));
+  await letra;
   const b = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, b); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([0, 0, 1, 0, 0, 1, 1, 1]), gl.STATIC_DRAW); gl.enableVertexAttribArray(0); gl.vertexAttribPointer(0, 2, gl.FLOAT, false, 0, 0); gl.pixelStorei(gl.UNPACK_ALIGNMENT, 1);
   const cruda = (filtro, vuelta) => { const t = gl.createTexture(); gl.bindTexture(gl.TEXTURE_2D, t); const w = vuelta ? gl.REPEAT : gl.CLAMP_TO_EDGE; gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, w); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, w); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, filtro === gl.NEAREST ? filtro : gl.LINEAR_MIPMAP_LINEAR); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, filtro); return t; };
   const subir = (t, el, r8, pre) => { gl.bindTexture(gl.TEXTURE_2D, t); gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL, !!pre); r8 ? gl.texImage2D(gl.TEXTURE_2D, 0, gl.R8, gl.RED, gl.UNSIGNED_BYTE, el) : gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, el); gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL, false); gl.generateMipmap(gl.TEXTURE_2D); };

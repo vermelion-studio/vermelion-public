@@ -56,7 +56,7 @@ export class Publicidades {
   trae(ruta) { return fetch(`${this.dir}${ruta}.webp`).then(r => r.ok ? r.blob() : Promise.reject()).then(b => createImageBitmap(b)); }
   /** Se pide poco antes de llegar, en el orden en que se va a ver, de a cuatro. Se sube a la placa de a una por cuadro, para no trabar. */
   pide() {
-    if (this.pedido) return; this.pedido = true; for (const p of this.p) { this.trae(p.k).then(i => this.cola.push(() => { this.S.subir(p.quieta, i); if (!p.v.src) this.S.subir(p.t, i); p.hay = true; })).catch(() => {}); if (!quieto && !ahorra) { p.v.preload = 'auto'; p.v.src = `${this.dir}${p.k}.mp4`; } }
+    if (this.pedido) return; this.pedido = true; for (const p of this.p) { this.trae(p.k).then(i => this.cola.push(() => { this.S.subir(p.quieta, i); if (!p.v.src) this.S.subir(p.t, i); p.hay = true; })).catch(() => {}); if (!quieto && !ahorra) { p.v.preload = 'auto'; p.v.src = `${this.dir}${p.k}${innerWidth <= 760 ? '-celu' : ''}.mp4`; } }
     const lista = [[this.pc, 'apagada', 'off'], [this.pc, 'prendida', 't'], ...this.c.map(c => [c, c.k, 't'])]; const uno = () => { const q = lista.shift(); if (!q) return; const [o, k, d] = q; this.trae('espacio/' + k).then(i => this.cola.push(() => { const t = this.S.textura(null); this.S.subir(t, i); i.close(); o[d] = t; })).catch(() => {}).finally(uno); }; for (let i = 0; i < 4; i++) uno();
   }
   /** Las palabras se dibujan una vez, a su tamaño real. */

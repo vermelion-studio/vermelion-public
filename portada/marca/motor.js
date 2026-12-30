@@ -244,17 +244,21 @@ export class Motor {
   /** Se puede pedir antes: el segundo pedido recibe el mismo motor. */
   static crear(raiz) { return Motor.pedido ||= Motor.nuevo(raiz); }
   static async nuevo(raiz) {
+    const m = new Motor(), arma = m.pide(); arma.catch(() => {}); // la placa trabaja mientras bajan las letras
     await Promise.all(['18px VT323', '900 expanded 100px Archivo', '900 extra-condensed 100px Archivo', '690 40px "Inter Tight"', '450 16px "Inter Tight"', '400 11px "JetBrains Mono"', '700 11px "JetBrains Mono"'].map(f => document.fonts.load(f, 'Vé'))).catch(() => {});
-    const m = new Motor(), im = new Image(); await new Promise((si, no) => { im.onload = si; im.onerror = () => no(new Error('umbral.svg')); im.src = raiz + 'umbral.svg'; }); /* sin decode(): con un svg no anda igual en todos los navegadores */ await m.armar(im); return m;
+    const im = new Image(); await new Promise((si, no) => { im.onload = si; im.onerror = () => no(new Error('umbral.svg')); im.src = raiz + 'umbral.svg'; }); /* sin decode(): con un svg no anda igual en todos los navegadores */ await arma; m.armar(im); return m;
   }
-  async armar(im) {
+  async pide() {
     const c = this.c = document.createElement('canvas'), gl = this.gl = c.getContext('webgl2', { alpha: true, antialias: false, preserveDrawingBuffer: true, powerPreference: 'high-performance' }); if (!gl) throw new Error('sin WebGL2');
     const sh = (t, s) => { const x = gl.createShader(t); gl.shaderSource(x, s); gl.compileShader(x); return x; }, vs = sh(gl.VERTEX_SHADER, VS), K = gl.getExtension('KHR_parallel_shader_compile')?.COMPLETION_STATUS_KHR;
     const pide = fs => { const p = gl.createProgram(), f = sh(gl.FRAGMENT_SHADER, fs); gl.attachShader(p, vs); gl.attachShader(p, f); gl.linkProgram(p); return [p, f]; };
     const prog = ([p, f]) => { if (!gl.getProgramParameter(p, gl.LINK_STATUS)) throw new Error([gl.getProgramInfoLog(p), gl.getShaderInfoLog(f), gl.getShaderInfoLog(vs)].join(' ')); const u = {}; for (let i = 0; i < gl.getProgramParameter(p, gl.ACTIVE_UNIFORMS); i++) { const n = gl.getActiveUniform(p, i); u[n.name.replace('[0]', '')] = [gl.getUniformLocation(p, n.name), n.type]; } return { p, u }; };
     const Q = Object.entries({ campo: CAMPO, titulo: TITULO, cubo: CUBO, vidrio: VIDRIO, ruido: RUIDO, corta: CORTA }).map(([n, fs]) => [n, pide(fs)]);
     while (K && !Q.every(([, [p]]) => gl.getProgramParameter(p, K) || gl.isContextLost())) await new Promise(r => setTimeout(r, 12)); // la placa los arma por su lado: preguntar antes congela la página
-    this.P = Object.fromEntries(Q.map(([n, q]) => [n, prog(q)])); gl.bindVertexArray(gl.createVertexArray()); gl.pixelStorei(gl.UNPACK_ALIGNMENT, 1);
+    this.P = Object.fromEntries(Q.map(([n, q]) => [n, prog(q)])); 
+  }
+  armar(im) {
+    const gl = this.gl; gl.bindVertexArray(gl.createVertexArray()); gl.pixelStorei(gl.UNPACK_ALIGNMENT, 1);
     // letra de pantalla a un bit, 8 x 16
     const xg = lona(256, 32); xg.font = '18px VT323, monospace'; xg.textAlign = 'center'; RAMPA.forEach((l, i) => xg.fillText(l, i % 32 * 8 + 4, (i >> 5) * 16 + 12.5)); const d = xg.getImageData(0, 0, 256, 32).data, a8 = new Uint8Array(256 * 32); for (let i = 0; i < a8.length; i++) a8[i] = d[i * 4 + 3] > 96 ? 255 : 0;
     this.tGl = this.tex(gl.NEAREST); gl.texImage2D(gl.TEXTURE_2D, 0, gl.R8, 256, 32, 0, gl.RED, gl.UNSIGNED_BYTE, a8);

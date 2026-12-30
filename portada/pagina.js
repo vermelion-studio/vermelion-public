@@ -14,11 +14,11 @@ const quieto = matchMedia('(prefers-reduced-motion:reduce)').matches, tactil = m
 const lim = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x)), tramo = (t, a, b) => { const k = lim((t - a) / (b - a)); return k * k * (3 - 2 * k); }, tr = (t, a, b) => lim((t - a) / (b - a)), suave = x => x * x * (3 - 2 * x), cruce = x => x < .5 ? 8 * x ** 4 : 1 - (-2 * x + 2) ** 4 / 2, mz = (a, b, k) => a + (b - a) * k;
 gsap.registerPlugin(ScrollTrigger); ScrollTrigger.config({ ignoreMobileResize: true }); /* la barra del celular no vuelve a medir todo */ gsap.ticker.lagSmoothing(0);
 let lenis = null; if (!quieto) { lenis = window.__lenis = new Lenis({ lerp: .125, anchors: true }); lenis.on('scroll', ScrollTrigger.update); gsap.ticker.add(t => lenis.raf(t * 1000)); lenis.stop(); }
+const senalLista = crear($('#senal')); senalLista.catch(() => {}); // la placa de video va armando lo suyo mientras bajan las letras
 history.scrollRestoration = 'manual'; scrollTo(0, 0);
 { const s = document.createElement('script'); s.src = 'navbar.js?v=9'; document.body.append(s); }
 await Promise.all(['18px VT323', '400 16px "JetBrains Mono"', '900 expanded 100px Archivo', '900 100px Archivo', '900 extra-condensed 100px Archivo', '700 40px Archivo', '650 40px Archivo', '750 semi-condensed 40px Archivo', '450 16px "Inter Tight"', '400 11px "JetBrains Mono"'].map(f => document.fonts.load(f, 'Vé'))).catch(() => {});
 // primero la marca, que muestra la carga; mientras, se arma lo que sigue
-const senalLista = crear($('#senal')); senalLista.catch(() => {});
 let marcaLista, sigue; const armado = new Promise(r => marcaLista = r), termina = new Promise(r => sigue = r), sinGL = e => { window.__emergencia(e); lenis?.start(); throw e; };
 const MARCA = crearMarca({ len: lenis, alCambiar: n => {
   document.querySelector('.contacto-fin').dataset.nombre = n === 'vermelion' ? '' : n;
@@ -70,7 +70,7 @@ const arma = () => { const f = ARMA.shift(); if (!f) return; pieza(f); geometria
 // ——— proyectos
 const obras = $$('.carta').map((e, i) => { const v = document.createElement('video'); v.muted = v.loop = v.playsInline = true; v.preload = 'none'; return { e, i, v, d: e.dataset, n: e.textContent, t: S.textura(null), listo: false }; }), N = obras.length;
 // cada captura se pide antes de llegar, de a una, y se decodifica fuera del hilo de la página; el video, recién al verla quieta
-const pide = o => { if (o.pide) return; o.pide = 1; fetch(`${AQUI}pantalla/${o.d.k}.webp`).then(r => r.blob()).then(b => createImageBitmap(b)).then(i => { S.subir(o.t, i); i.close(); o.listo = true; }).catch(() => {}); if (!quieto) o.v.src = `${AQUI}pantalla/${o.d.k}.mp4`; }; let pedidas = false; const pideTodas = () => { if (pedidas) return; pedidas = true; obras.forEach((o, i) => setTimeout(pide, i * 300, o)); };
+const pide = o => { if (o.pide) return; o.pide = 1; fetch(`${AQUI}pantalla/${o.d.k}.webp`).then(r => r.blob()).then(b => createImageBitmap(b)).then(i => { S.subir(o.t, i); i.close(); o.listo = true; }).catch(() => {}); if (!quieto) o.v.src = `${AQUI}pantalla/${o.d.k}${cel() ? '-celu' : ''}.mp4`; }; let pedidas = false; const pideTodas = () => { if (pedidas) return; pedidas = true; obras.forEach((o, i) => setTimeout(pide, i * 300, o)); };
 
 // ——— medidas
 const cua = $('.cuadro'), dice = $('.dice'), LUG = {};
