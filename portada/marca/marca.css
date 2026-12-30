@@ -57,6 +57,7 @@ a.cmd{cursor:pointer}a.cmd:hover{color:var(--rojo)}
   font:850 clamp(46px,min(5.4vw,10svh),105px)/.94 Archivo,Arial,sans-serif;
   font-stretch:115%;letter-spacing:-.063em;text-wrap:balance
 }
+@media(max-width:760px){.solo-compu{display:none}}
 .titular{margin:9svh 0 0;width:64vw}
 .memoria,.promesa,.catalogo{font:470 clamp(15px,1.16vw,21px)/1.22 var(--sans);letter-spacing:-.022em;color:#ccc8bf}
 .memoria{margin:4svh 0 0;width:30vw}
