@@ -1,10 +1,10 @@
 // Los textos y las líneas que van sobre la trama. Se escriben y se borran con el scroll, cada uno en su momento.
-import { lim, mz, tr, suave, tramo } from './motor.js';
+import { lim, mz, tr, suave, tramo, tramos } from './motor.js?v=5';
 export const ROJO = '#ff3418', CREMA = '#f5f1e8', G1 = '#a39e93', G2 = '#77736a', NEGRO = '#060505';
 /** Escribe con un bloque adelante, de izquierda a derecha. p: 0 nada, 1 todo. */
-export function escribe(x, s, X, Y, p, { f, c = CREMA, ls = 0, al = 'left', bloque = true } = {}) {
+export function escribe(x, s, X, Y, p, { f, c = CREMA, ls = 0, al = 'left', bloque = true, justo = false } = {}) {
   if (p <= 0) return; if (f) x.font = f; x.letterSpacing = ls + 'px'; x.textAlign = 'left'; x.textBaseline = 'alphabetic'; const w = x.measureText(s).width, x0 = al === 'right' ? X - w : al === 'center' ? X - w / 2 : X, n = Math.min(s.length, Math.ceil(p * (s.length + 2))); x.fillStyle = c; x.fillText(s.slice(0, p >= 1 ? s.length : Math.max(0, n - 2)), x0, Y);
-  if (p < 1 && bloque) { const a = x.measureText(s.slice(0, Math.max(0, n - 2))).width, b = x.measureText(s.slice(0, n)).width, h = parseFloat(x.font.match(/([\d.]+)px/)[1]); x.globalAlpha *= .85; x.fillRect(x0 + a, Y - h * .70, Math.max(2, (b - a) * .55), h * .80); x.globalAlpha /= .85; } return w;
+  if (p < 1 && bloque) { const a = x.measureText(s.slice(0, Math.max(0, n - 2))).width, b = x.measureText(s.slice(0, n)).width, h = parseFloat(x.font.match(/([\d.]+)px/)[1]); if (justo) { /* el bloque mide lo que una mayúscula y apoya en el mismo renglón, clavado a píxeles */ const H = x.measureText('H'), k = x.getTransform().a || 1, r = v => Math.round(v * k) / k, t = r(Y - H.actualBoundingBoxAscent), q = r(Y) - t; x.fillRect(Math.ceil((x0 + a - H.actualBoundingBoxLeft) * k) / k, t, q, q); return w; } x.globalAlpha *= .85; x.fillRect(x0 + a, Y - h * .70, Math.max(2, (b - a) * .55), h * .80); x.globalAlpha /= .85; } return w;
 }
 const renglones = (x, s, w) => { const o = ['']; for (const q of s.split(' ')) { const t = o.at(-1) ? o.at(-1) + ' ' + q : q; x.measureText(t).width > w && o.at(-1) ? o.push(q) : o[o.length - 1] = t; } return o; };
 export function parrafo(x, s, X, Y, w, lh, p, o = {}) { if (o.f) x.font = o.f; x.letterSpacing = (o.ls || 0) + 'px'; const r = Array.isArray(s) ? s : renglones(x, s, w), n = r.join('').length; let a = 0; r.forEach((l, i) => { escribe(x, l, X + (i ? 0 : o.sangria || 0), Y + i * lh, lim((p * n - a) / l.length), o); a += l.length; }); return r.length; }
@@ -44,10 +44,13 @@ export function encima(x, L, e, o = {}) {
   const [bx, by, bw, bh] = L.barra, media = lim((e.claro - (cy - by - bh)) * 1.45, 0, bw / 2) * (e.t > .845 ? 1 : 1); const md = e.t > .845 ? bw / 2 : media;
   if (o.tapa) { x.fillStyle = '#000'; x.fillRect(0, by, W, o.tapa - by); }
   if (md > 1 && !o.sinBarra) {
-    const al = mz(2, bh, e.barra); x.fillStyle = CREMA; x.fillRect(cx - md, by, md * 2, al); if (md < bw / 2 - 2) for (const [d, a] of [[6, 5], [15, 3], [27, 2]]) { x.fillRect(cx + md + d, by, a, 2); x.fillRect(cx - md - d - a, by, a, 2); }
-    if (e.nombres > 0) { x.save(); x.beginPath(); x.rect(bx, by, bw, al); x.clip(); const f = `580 ${cel ? 13 : 16.6 * tam}px "Inter Tight"`, y = by + bh * .5 + (cel ? 4.6 : 5.8 * tam), n = e.nombres, ls = -.025 * (cel ? 13 : 16.6 * tam); x.fillStyle = ROJO; const cu = (cel ? 9 : 11.8 * tam), i = bx + 8 * tam; if (n > .02) x.fillRect(i, by + (bh - cu) / 2, cu, cu); escribe(x, nombre || 'Vermelion Studio', i + cu + 7 * tam, y, n * 1.3, { f, ls, c: '#050505' });
-      const cs = cel ? ['Rebranding'] : ['Rebranding', 'Automatización', 'Software y apps']; x.font = f; x.letterSpacing = ls + 'px'; const g = 20 * tam, an = cs.map(s => x.measureText(s).width), tot = an.reduce((a, b) => a + b, g * (cs.length - 1)); let X = cx - tot / 2; cs.forEach((s, j) => { escribe(x, s, X, y, tr(n, .15 + j * .12, .6 + j * .12), { f, ls, c: '#050505' }); if (!j && n > .5) { x.fillStyle = '#050505'; x.fillRect(X, y + 2.6, an[0] * tr(n, .5, .8), 1.1); } X += an[j] + g; });
-      escribe(x, 'Contacto ↗', bx + bw - 9 * tam, y, tr(n, .5, 1), { f, ls, c: '#050505', al: 'right' }); x.restore(); }
+    const al = mz(2, bh, e.barra), tr4 = tramos(L).filter(q => q[1]), corte = tramo(e.nombres, 0, .2); x.fillStyle = CREMA; x.fillRect(cx - md, by, md * 2, al); if (md < bw / 2 - 2) for (const [d, a] of [[6, 5], [15, 3], [27, 2]]) { x.fillRect(cx + md + d, by, a, 2); x.fillRect(cx - md - d - a, by, a, 2); }
+    if (e.nombres > 0) { x.save(); x.beginPath(); x.rect(bx, by, bw, al); x.clip(); x.fillStyle = '#000'; for (const q of tr4.slice(1)) x.fillRect(bx + q[0] - 2, by, 2, bh * corte); // la línea se corta en tramos
+      const d = L.dato, f = `400 ${d}px "Fragment Mono"`, ls = d * -.02, y = by + bh / 2 + d * .36, n = e.nombres, aire = L.aire, gris = '#6b6964', [a, b, c, z] = tramos(L); x.font = f;
+      escribe(x, (nombre || 'Vermelion Studio').toUpperCase(), bx + aire, y, n * 1.3, { f, ls, justo: true, c: '#000' });
+      const cs = cel ? ['Rebranding'] : ['Rebranding', 'Automatización', 'Software y apps']; cs.forEach((s, j) => escribe(x, s.toUpperCase(), bx + b[0] + aire + j * (b[1] - aire * 2) / cs.length, y, tr(n, .15 + j * .12, .6 + j * .12), { f, ls, justo: true, c: j ? gris : '#000' }));
+      if (c[1]) { escribe(x, 'BUENOS AIRES', bx + c[0] + aire, y, tr(n, .4, .85), { f, ls, justo: true, c: gris }); escribe(x, new Date().toLocaleTimeString('es-AR', { timeZone: 'America/Argentina/Buenos_Aires', hour12: false, hour: '2-digit', minute: '2-digit', second: '2-digit' }), bx + c[0] + c[1] - aire, y, tr(n, .45, .9), { f, ls, justo: true, c: gris, al: 'right' }); }
+      { const X = bx + z[0] + aire, ch = d * .618, p = tr(n, .5, 1); escribe(x, '[ ]', X, y, p, { f, ls: 0, justo: true, c: '#000', bloque: false }); if (p > .3) { const q = Math.round(d * .42); x.fillStyle = '#000'; x.fillRect(X + ch * 1.5 - q / 2, by + (bh - q) / 2, q, q); } escribe(x, 'CONTACTO', X + ch * 3.6, y, p, { f, ls, justo: true, c: '#000' }); } x.restore(); }
   }
   if (e.pide > 0 && !o.sinInvitacion) invita(x, L, e.pide, late, o);
   x.restore(); return e;

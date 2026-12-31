@@ -1,13 +1,13 @@
 // El recorrido entero. Una sola función, cuadro(), mira por dónde va el scroll y le dice a cada pantalla qué dibujar.
 // Las piezas grandes son las de los pins (../pins/) y usan el mismo lienzo que el inicio.
-import { crear } from './senal.js';
-import { Maquina, Viva, pasoLetras } from './letra.js';
+import { crear } from './senal.js?v=5';
+import { Maquina, Viva, pasoLetras } from './letra.js?v=5';
 
-import { Ventana } from './ventana.js';
-import { Lienzo } from '../pins/base.js';
-import { crearMarca } from './marca/marca.js';
+import { Ventana } from './ventana.js?v=5';
+import { Lienzo } from '../pins/base.js?v=5';
+import { crearMarca } from './marca/marca.js?v=5';
 
-import { Publicidades, crearVisor, viaje, vuelve } from './publicidad.js';
+import { Publicidades, crearVisor, viaje, vuelve } from './publicidad.js?v=5';
 
 const $ = (s, d = document) => d.querySelector(s), $$ = (s, d = document) => [...d.querySelectorAll(s)], AQUI = new URL('.', import.meta.url).href, PINS = new URL('../pins/', import.meta.url).href;
 const quieto = matchMedia('(prefers-reduced-motion:reduce)').matches, tactil = matchMedia('(hover:none)').matches, cel = () => innerWidth <= 760, raiz = document.documentElement;
@@ -103,7 +103,7 @@ const nom = $('.portfolio .nombre'), vn = viva(nom), TITULO = vn.t; let act = -9
 const rot = $('.rotulo'), vp = $('.vp'); let sobre = null; obras.forEach(o => { for (const q of ['pointerenter', 'focus']) o.e.addEventListener(q, () => sobre = o); for (const q of ['pointerleave', 'blur']) o.e.addEventListener(q, () => sobre === o && (sobre = null)); }); const mrot = new Maquina(rot); mrot.pon(true); let rotOn = false, rx = 0, ry = 0;
 // ——— navegación de servicios
 
-addEventListener('click', v => { const a = v.target.closest?.('a[href^="#"]:not(#barra a,[data-ir])'); if (!a || v.ctrlKey || v.metaKey) return; const h = a.getAttribute('href'), e = $(h); if (!e) return; v.preventDefault(); if (h === '#servicios') return marca.ir(marca.sec.uno + H * .16, 1.6); if (h === '#trabajos') return irA(ini('tra') + (caja.tra[1] - H) * .06); irA(e.getBoundingClientRect().top + (lenis ? lenis.animatedScroll : scrollY)); }, true); // la página usa <base>: los # se resuelven acá
+addEventListener('click', v => { const a = v.target.closest?.('a[href^="#"]:not(#barra a,[data-ir])'); if (!a || v.ctrlKey || v.metaKey) return; const h = a.getAttribute('href'), e = $(h); if (!e) return; v.preventDefault(); if (h === '#servicios') return marca.ir(marca.sec.uno + H * .16, 1.6); if (h === '#trabajos') return irA(ini('est') + H * .02, 1.6); irA(e.getBoundingClientRect().top + (lenis ? lenis.animatedScroll : scrollY)); }, true); // la página usa <base>: los # se resuelven acá
 
 $$('[data-ir]').forEach(a => a.addEventListener('click', v => { v.preventDefault(); if (a.dataset.ir === 'cod') marca.ir(marca.sec.sistema, 1.6); else vaA(a.dataset.ir, 0, 1.6); }));
 let marca = null, dormida = false;

@@ -4,7 +4,7 @@ const quieto = matchMedia('(prefers-reduced-motion:reduce)').matches, tactil = m
 const v = new URL(import.meta.url).search;
 
 let cierre, pedida; // la oficina se arma con el inicio ya a la vista, no durante la carga
-const trae = () => pedida ||= import('./oficina.js').then(m => cierre = m.oficina(fin, lienzo, quieto));
+const trae = () => pedida ||= import('./oficina.js?v=5').then(m => cierre = m.oficina(fin, lienzo, quieto));
 { const mira = () => document.body.classList.contains('cargando') ? setTimeout(mira, 250) : setTimeout(() => (window.requestIdleCallback || setTimeout)(trae, { timeout: 4000 }), 1500); mira(); }
 const estado = { paso: 0 };
 function recorrido(e) {
@@ -36,7 +36,7 @@ async function armar() {
   await trae();
   let m, anda = false, id = 0, n = 0, t0 = 0, lento = 0;
   const cuerpo = () => fetch(new URL('../../pozo/humanoide.bin' + v, import.meta.url)), opc = { tactil };
-  let crear; try { const pide = cuerpo(); pide.catch(() => {}); [{ crear }] = await Promise.all([import('../../pozo/agujero.js' + v), document.fonts.load('700 58px "JetBrains Mono"')]); m = await crear(lienzo, pide, opc); } catch (er) { console.warn('agujero:', er); }
+  let crear; try { const pide = cuerpo(); pide.catch(() => {}); [{ crear }] = await Promise.all([import('../../pozo/agujero.js?v=5' + v), document.fonts.load('700 58px "JetBrains Mono"')]); m = await crear(lienzo, pide, opc); } catch (er) { console.warn('agujero:', er); }
   if (!m) {
     cierre.fallback();
     if (!quieto) gsap.fromTo(fin,{autoAlpha:0},{autoAlpha:1,scrollTrigger:{trigger:sec,start:'top top',end:'+=200',scrub:true}});

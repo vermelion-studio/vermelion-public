@@ -1,0 +1,24 @@
+/* Cursor (mira.js). Esquinas rojas y una cruz blanca; al tocar algo la cruz se va, el marco se abre y aparece la palabra */
+html.con-mira,html.con-mira *{cursor:none!important}html.con-mira :is(input,textarea,select){cursor:text!important}
+#mira{--f:#000;--c:#fff;--e:#ff3418;position:fixed;inset:0 auto auto 0;width:0;height:0;margin:0;padding:0;border:0;background:none;overflow:visible;pointer-events:none;opacity:0;transition:opacity .24s cubic-bezier(.22,1,.36,1);font:500 11px/1.2 "JetBrains Mono",monospace;letter-spacing:.02em;text-transform:uppercase;color:var(--c)}
+#mira.ve{opacity:1}#mira.sobre-crema{--c:#0a0908;--f:#f5f1e8}#mira.sobre-rojo{--e:#fff}
+.m-marco{position:absolute;left:0;top:0;width:18px;height:18px;transform:translate(-50%,-50%);transition:width .72s cubic-bezier(.16,1,.3,1),height .72s cubic-bezier(.16,1,.3,1),transform .72s cubic-bezier(.16,1,.3,1),opacity .28s}
+.m-marco i{position:absolute;box-sizing:border-box;width:5px;height:5px;border:0 solid var(--e);transition:width .52s cubic-bezier(.16,1,.3,1),height .52s cubic-bezier(.16,1,.3,1)}
+.m-marco i:nth-child(1){left:0;top:0;border-width:1px 0 0 1px}.m-marco i:nth-child(2){right:0;top:0;border-width:1px 1px 0 0}.m-marco i:nth-child(3){left:0;bottom:0;border-width:0 0 1px 1px}.m-marco i:nth-child(4){right:0;bottom:0;border-width:0 1px 1px 0}
+.m-marco u{position:absolute;background:var(--c);width:1px;height:4px;left:calc(50% - .5px);transition:opacity .22s}.m-marco u:nth-of-type(1){top:3px}.m-marco u:nth-of-type(2){bottom:3px}.m-marco u:nth-of-type(n+3){width:4px;height:1px;top:calc(50% - .5px);left:3px}.m-marco u:nth-of-type(4){left:auto;right:3px}
+#mira.toca .m-marco{width:24px;height:24px}#mira.toca .m-marco i{width:6px;height:6px}#mira.toca u{opacity:0}
+#mira.aprieta .m-marco{width:14px;height:14px;transition-duration:.18s}#mira.toca.aprieta .m-marco{width:18px;height:18px}
+#mira.nada .m-marco{opacity:0;transform:translate(-50%,-50%) scale(.35)}
+/* la palabra, letra por letra: las pares suben, las impares bajan */
+/* apoyada en el borde de arriba del marco */
+.m-dice{position:absolute;left:-12px;bottom:15px;white-space:nowrap}.m-dice>span{display:inline-block;overflow:hidden;vertical-align:top}
+.m-dice>span>span{display:block;background:var(--f);padding:0 .02em;transform:translateY(110%);transition:transform .16s ease-in}.m-dice>span:nth-child(odd)>span{transform:translateY(-110%)}.m-dice.ya>span>span{transform:none;transition:transform .5s cubic-bezier(.22,1,.36,1) var(--d)}
+#mira.abajo .m-dice{bottom:auto;top:15px}#mira.derecha .m-dice{left:auto;right:-12px}
+/* con la mira ya no hace falta la etiqueta roja «ver demo» */
+html.con-mira .rotulo{display:none}
+@media(prefers-reduced-motion:reduce){#mira,#mira *{transition:none!important}}
+/* lo que pide la pantalla de la marca: la mira es la tecla, y después el marco por donde cae el cuadrado */
+.m-marco canvas{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);image-rendering:pixelated}
+#mira.sena .m-marco{width:26px;height:26px}#mira.sena u{opacity:0}
+#mira.pide .m-dice{font:400 17px/1 VT323,monospace;letter-spacing:.02em;text-transform:none;background:#000;padding:0 3px 1px;bottom:17px}
+#mira.pide .m-dice:empty{display:none}

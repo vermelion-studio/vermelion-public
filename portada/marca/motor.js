@@ -5,9 +5,17 @@ export const tr = (t, a, b) => lim((t - a) / (b - a)), suave = x => (x = lim(x),
 
 // ——— dónde va cada cosa. Son las medidas de la página de hoy
 export function plano(W, H) {
-  const cel = W <= 760, pad = Math.max(14, W * .014), alto = cel ? W * .17 : Math.min(W * .12, H * .195), raya = cel ? 23 : lim(H * .038, 23, 32), yB = pad + alto + (cel ? 10 : 14), top = yB + raya;
+  const cel = W <= 760, pad = Math.max(14, W * .014), alto = cel ? W * .17 : Math.min(W * .12, H * .195), dato = cel ? 11 : W < 1200 ? 11 : 11.2 * lim(W / 1536, 1, 1.4), raya = cel ? 22 : Math.round(dato * 1.6), yB = pad + alto + (cel ? 10 : 14), top = yB + raya;
   const eje = cel ? H * .334 : H * .45 + (top - .3) * .5, frente = cel ? W * .58 : Math.min(W * .43, (H - top) * .86) * .696;
-  return { W, H, cel, pad, titulo: [pad, pad, W - pad * 2, alto], barra: [pad, yB, W - pad * 2, raya], cx: W / 2, cy: eje, frente, eje: cel ? H * .65 : eje, c3: cel ? W * .54 : W * .736 };
+  return { W, H, cel, pad, dato, aire: cel ? 8 : W * .008, titulo: [pad, pad, W - pad * 2, alto], barra: [pad, yB, W - pad * 2, raya], cx: W / 2, cy: eje, frente, eje: cel ? H * .65 : eje, c3: cel ? W * .54 : W * .736 };
+}
+
+/** La barra crema: cuatro tramos iguales de forma, separados por 2 px. En compu caen en las tres columnas de la página: el cuadrado sobre los títulos,
+    los servicios sobre la segunda y la ciudad sobre la tercera. Los mismos números para el lienzo (entrada) y para la barra de verdad: [x, ancho]. */
+export function tramos(L) {
+  const w = L.barra[2], ct = Math.round(L.dato * .6 * 12 + L.aire * 2), en = (...x) => { const p = x.map(Math.round), q = [...p, w + 2]; return p.map((a, i) => [a, q[i + 1] - a - 2]); };
+  if (L.cel) { const [a, b, z] = en(0, (w - ct) * .53, w - ct); return [a, b, [0, 0], z]; }
+  const c = v => L.W * v - L.aire - L.pad; return L.W < 1200 ? en(0, w * .19, w * .62, w - ct) : en(0, c(.352), c(.682), w - ct);
 }
 
 // ——— la partitura: qué hace cada cosa en cada punto del scroll

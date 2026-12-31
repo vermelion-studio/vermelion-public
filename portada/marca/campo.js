@@ -1,5 +1,5 @@
 // El campo de caracteres: una sola grilla que cubre la pantalla. Acá se mueve el cuerpo; quién dibuja, celda por celda, es ./pieza.js: primero la pieza de la tele y la caída, después este cuerpo, con los mismos signos.
-import { Pieza } from './pieza.js';
+import { Pieza } from './pieza.js?v=5';
 let T; // three.js, recortado a lo que se usa acá: se pide recién con el inicio a la vista, porque la figura aparece después de la tele
 
 const lim = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x));
@@ -12,7 +12,7 @@ export class Campo {
   /** El motor 3D y la figura. Mientras no están, el resto de la escena se dibuja igual. */
   figura() { return this.viene ||= this.trae(); }
   async trae() {
-    const q = this, baja = fetch(q.glb).then(x => x.arrayBuffer()); T = await import('./three.js'); const { GLTFLoader, MeshoptDecoder } = T;
+    const q = this, baja = fetch(q.glb).then(x => x.arrayBuffer()); T = await import('./three.js?v=5'); const { GLTFLoader, MeshoptDecoder } = T;
     q.r.resetState(); const r = new T.WebGLRenderer({ canvas: q.c, context: q.gl, antialias: false, alpha: false }); r.setClearColor(0x000000, 1); r.outputColorSpace = T.LinearSRGBColorSpace; r.resetState();
     q.esc = new T.Scene(); q.cam = new T.PerspectiveCamera(30, 2, .1, 220); const l = new GLTFLoader(); l.setMeshoptDecoder(MeshoptDecoder); const g = await l.parseAsync(await baja, '');
     const mat = new T.ShaderMaterial({ vertexShader: `#include <common>\n#include <skinning_pars_vertex>\nvarying vec3 vN, vP; void main(){ #include <beginnormal_vertex>\n#include <skinbase_vertex>\n#include <skinnormal_vertex>\n#include <defaultnormal_vertex>\n vN=normalize(transformedNormal);\n#include <begin_vertex>\n#include <skinning_vertex>\n#include <project_vertex>\n vP=mvPosition.xyz; }`.replace(/main\(\)\{ /, 'main(){\n'),

@@ -1,0 +1,39 @@
+/* Navbar: una sola línea finita sobre negro. El símbolo a la izquierda, las secciones al centro (la activa entre corcheas), la hora y [■] a la derecha.
+   La barra crema de los servicios no se toca. */
+#vrm-bar{--hot:#ff3418;--g:#8d877d;--w:#f5f1e8;box-sizing:border-box;height:30px;padding:0 var(--lado);gap:0;border:0;background:#000;font:700 11px/30px "JetBrains Mono",monospace;letter-spacing:-.02em;text-transform:uppercase;color:var(--g)}
+#vrm-bar:before{content:none!important}#vrm-bar .vrm-avance{display:none}
+/* solo el símbolo vivo; su tamaño sale de la letra (0,6875 em) */
+#vrm-bar .vrm-home{position:relative;display:flex;align-items:center;top:0;min-height:0;height:30px;font-size:13px}#vrm-bar .vrm-home:after{content:"";position:absolute;inset:0 -12px}
+#vrm-bar .vrm-glyph{display:block;margin:0;flex:none}#vrm-bar .vrm-glyph,#vrm-bar .vrm-glyph canvas{background:none!important}
+#vrm-links a:before,#vrm-links a:after,#vrm-bar .vrm-q:before,#vrm-bar .vrm-q:after{content:none!important}
+#vrm-bar .vrm-q{display:flex;gap:0;align-items:center;padding:0;border:0;background:none;color:var(--w);font:inherit;letter-spacing:inherit;text-transform:inherit;white-space:nowrap;cursor:pointer}
+.vrm-q b{font-weight:400}.vrm-q>i{width:5px;height:5px;margin:0 .25em;background:#5f5b54;transition:background-color .2s}.vrm-q .t{margin-left:.4em}
+.vrm-ct>i,.vrm-q[aria-pressed=true]>i{background:var(--w)}.vrm-q:is(:hover,:focus-visible)>i{background:var(--hot)}
+.vrm-hora{font-weight:400}
+@media(min-width:961px){
+#vrm-links{position:static;flex:1;gap:0;font:inherit;letter-spacing:inherit}
+.vrm-centro{left:50%;transform:translateX(-50%);gap:43px;font:inherit;letter-spacing:inherit}
+#vrm-bar .vrm-centro a{position:relative;display:block;min-height:0;height:30px;font-weight:400}
+#vrm-bar .vrm-centro a[aria-current]{color:var(--w);font-weight:700}#vrm-bar .vrm-centro a:is(:hover,:focus-visible){color:var(--w)}
+#vrm-links .vrm-centro a[aria-current]:before,#vrm-links .vrm-centro a[aria-current]:after{position:absolute;top:0;font-weight:400}
+#vrm-links .vrm-centro a[aria-current]:before{content:"["!important;right:calc(100% + 3px)}#vrm-links .vrm-centro a[aria-current]:after{content:"]"!important;left:calc(100% + 3px)}
+#vrm-links .vrm-centro sup{position:static;vertical-align:baseline;margin:0 0 0 .45em;font:inherit;font-weight:400;color:var(--g)}
+.vrm-right{position:static;margin-left:auto;gap:25px;font:inherit;letter-spacing:inherit;text-transform:inherit}
+#vrm-bar .vrm-q{height:30px;min-height:0}#vrm-bar :focus-visible{outline:1px solid var(--hot);outline-offset:-4px}
+}
+@media(max-width:960px){
+#vrm-bar .vrm-home{height:40px;font-size:16px}
+#vrm-bar>button{height:40px;padding:0;color:var(--w);font:inherit;letter-spacing:inherit}#vrm-bar>button:before{content:"["!important;margin-right:3px;font-weight:400}#vrm-bar>button:after{content:"]"!important;margin-left:3px;font-weight:400}
+#vrm-links{top:100%;padding:8px var(--lado) 14px;background:#000;border-bottom:1px solid #ffffff26;font:400 16px/46px "JetBrains Mono",monospace;letter-spacing:-.02em}
+#vrm-links a{min-height:46px}#vrm-links a[aria-current]{color:var(--w)}#vrm-links sup{margin:0 0 0 .5em;font:inherit;color:var(--g)}
+.vrm-right{display:flex;flex-wrap:wrap;gap:0 26px;justify-content:flex-start;margin-top:8px;padding-top:6px;border-top:1px solid #ffffff26;font:inherit;font-size:13px;text-transform:inherit;letter-spacing:inherit}.vrm-right .vrm-hora{order:3;margin-left:auto}
+}
+/* sonido: una sintonía que se mueve entre corcheas. Apagado, baja y gris; prendido, alta y blanca */
+.vrm-eq{display:flex;align-items:center;gap:2px;height:11px;margin:0 5px}
+.vrm-eq i{width:2px;height:100%;background:var(--g);transform:scaleY(.2);animation:vrm-eq 1.9s ease-in-out infinite;--a:.18;--b:.5;transition:background-color .2s}
+.vrm-eq i:nth-child(2){animation-delay:-.7s;animation-duration:1.5s}.vrm-eq i:nth-child(3){animation-delay:-1.2s;animation-duration:2.2s}.vrm-eq i:nth-child(4){animation-delay:-.35s;animation-duration:1.7s}
+.vrm-son[aria-pressed=true] .vrm-eq i{background:var(--w);--a:.25;--b:1;animation-duration:.8s}.vrm-son[aria-pressed=true] .vrm-eq i:nth-child(2){animation-duration:.62s}.vrm-son[aria-pressed=true] .vrm-eq i:nth-child(3){animation-duration:.94s}.vrm-son[aria-pressed=true] .vrm-eq i:nth-child(4){animation-duration:.7s}
+#vrm-bar .vrm-son:is(:hover,:focus-visible) .vrm-eq i{background:var(--hot)}
+@keyframes vrm-eq{0%,100%{transform:scaleY(var(--a))}30%{transform:scaleY(var(--b))}55%{transform:scaleY(calc(var(--a)*1.6))}78%{transform:scaleY(calc(var(--b)*.75))}}
+@media(max-width:960px){#vrm-bar .vrm-son{min-width:44px;height:46px}.vrm-eq{height:14px}}
+@media(prefers-reduced-motion:reduce){.vrm-eq i{animation:none!important;transform:scaleY(.4)}}

@@ -1,5 +1,6 @@
-import { Motor, lim, mz, tr, tramo } from './motor.js';
-import { encima, huecos } from './encima.js';
+import { Motor, lim, mz, tr, tramo } from './motor.js?v=5';
+import { encima, huecos } from './encima.js?v=5';
+import { Sena } from './senas.js?v=5';
 
 export const TT = 1.48, QU = .32, CAE = 1.5; // en pantallas de scroll. CAE: lo que dura la caída, antes de que entre el texto
 
@@ -24,7 +25,7 @@ export async function entrada(el, { ir, cambia: avisa, sigue, quieto }) {
   };
   const panel=document.createElement('div');
   panel.className='residual';
-  panel.innerHTML='<span>01 / Rebranding</span><span>Identidad visual y verbal.</span><label><i></i></label><span>Lo estábamos esperando.</span>';
+  panel.innerHTML='<span class="que">Rebranding</span><span class="de-que">identidad visual y verbal</span><label><i></i></label><span class="dicho">lo estábamos esperando.</span>';
   const mensaje=panel.querySelector('i');
   mensaje.setAttribute('role','status');
   inp.placeholder='[ escribí el nombre de tu marca ]';
@@ -34,15 +35,29 @@ export async function entrada(el, { ir, cambia: avisa, sigue, quieto }) {
   medir();
   M.cuadro(.7,{sinCubo:true}); M.corta(9,.5); M.limpia(); // todo lo que se va a usar se arma ahora, detrás de la carga
   const activo=()=>E.t>=.98 && E.u<.06;
+  // Lo que falta hacer, sin sumar texto a la escena: el cuadrado rojo del renglón late, se arma en dos teclas y después cae (senas.js).
+  // La palabra la dice solo el cursor, un momento (data-pide, mira.js). El aviso escrito queda para lectores de pantalla.
+  const dedo=matchMedia('(pointer:coarse)').matches, lona=document.createElement('canvas'), sena=new Sena(lona,2); lona.setAttribute('aria-hidden','true'); panel.querySelector('label').append(lona); let pedido='';
+  // «lo estábamos esperando.» es la respuesta: se escribe debajo del nombre cuando ya lo dejaron
+  const resp=panel.querySelector('.dicho'); let dicho=false;
+  const responde=v=>{ if(v===dicho||(!v&&!activo())) return; dicho=v; resp.style.opacity=v?1:0; const n=resp.textContent.length; if(v&&!quieto) resp.animate([{clipPath:'inset(0 100% 0 0)'},{clipPath:'inset(0)'}],{duration:n*34,easing:`steps(${n})`}); };
+  const pide=()=>{
+    const p=!activo()?'':!E.nombre.trim()?(E.esc?'escribe':'marca'):E.esc?'doble':'baja'; if(p===pedido) return; pedido=p;
+    const cursor={marca:'escribí',escribe:'escribí',doble:'doble enter',baja:'keep scrolling'}[p]; if(cursor) fija.dataset.pide=cursor; else delete fija.dataset.pide;
+    sena.pon(p==='doble'&&dedo?'uno':p);
+    mensaje.textContent={doble:'Doble enter para seguir.',baja:'Hay una coincidencia. Seguí bajando.'}[p]||'';
+    responde(p==='baja');
+    dispatchEvent(new Event('pide'));
+  };
   const empieza=()=>inp.focus({preventScroll:true});
   const entra=()=>ir(TT+QU*.5,3.7);
-  inp.onfocus=()=>{ E.esc=1; mensaje.textContent=''; };
-  inp.onblur=()=>{ E.esc=0; mensaje.textContent=E.nombre?'hay una coincidencia.':''; };
+  inp.onfocus=()=>{ E.esc=1; pide(); };
+  inp.onblur=()=>{ E.esc=0; pide(); };
   inp.oninput=()=>{
     E.nombre=inp.value.replace(/[^\p{L}\p{N} .&'-]/gu,'').trimStart().slice(0,28);
     if(inp.value!==E.nombre) inp.value=E.nombre;
     E.paso=0; E.cambia=performance.now(); E.tecla=(E.tecla||0)+1; E.semilla=Array.from(E.nombre).reduce((h,c)=>(h*31+c.codePointAt(0))%997,0)/997;
-    avisa(E.nombre.trim());
+    avisa(E.nombre.trim()); pide();
   };
   addEventListener('keydown',e=>{
     if(e.ctrlKey||e.metaKey||e.altKey||(e.target!==inp && /INPUT|TEXTAREA|BUTTON|^A$/.test(e.target.tagName))) return;
@@ -76,6 +91,7 @@ export async function entrada(el, { ir, cambia: avisa, sigue, quieto }) {
       const t=E.t=lim(y/TT), de=y-TT-QU-1-CAE, u=E.u=Math.max(0,1.38+de*(de<0?1.38/(1+CAE):1.38)), L=M.L, T=quieto?3:q/1000;
       const acerca=(a,b,v)=>mz(a,b,1-Math.exp(-dt*v));
       if(!activo() && E.esc) inp.blur();
+      pide();
       E.modo=acerca(E.modo,E.nombre?1:0,11);
       E.paso=Math.min(1,E.paso+dt*4.5);
       if(E.meta) for(let i=0;i<2;i++) E.mano[i]=acerca(E.mano[i],E.meta[i],12);

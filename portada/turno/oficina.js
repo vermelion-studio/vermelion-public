@@ -1,3 +1,4 @@
+import {Boton,sueltos} from './boton.js?v=5'
 const $=s=>document.querySelector(s),cl=x=>Math.max(0,Math.min(1,x)),sm=x=>cl(x)**2*(3-2*cl(x)),tau=2*Math.PI;
 let seed=19
 const rand=()=>((seed=Math.imul(1664525,seed)+1013904223>>>0)/4294967296)
@@ -97,11 +98,6 @@ function identidad(){
 identidad()
 let timer;
 new MutationObserver(()=>{identidad();clearTimeout(timer);timer=setTimeout(()=>log(brand||'anon'),650)}).observe(fin,{attributes:true,attributeFilter:['data-nombre']})
-for(const a of fin.querySelectorAll('.redes a')){
- const dest=fin.querySelector('.destino')
- a.onpointerenter=a.onfocus=()=>dest.textContent=a.dataset.label
- a.onpointerleave=a.onblur=()=>dest.textContent=''
-}
 const labels=['Hora local','Archivo de correspondencia','Salvapantallas','Operación nocturna','Señal perdida','Sesión anterior','Cinta de la ruta','Hilo archivado','Borradores','Caída libre','Registro de actividad','Campo residual','Pupila III','Pupila I','Pupila II']
 const coords=[[657,225,64,45,0],[773,186,92,73,0],[933,224,61,46,0],[1051,214,66,55,-2],[249,270,49,41,1],[1452,257,82,74,-3],[310,390,78,64,-1],[560,342,116,94,0],[450,432,120,86,-1],[751,406,119,92,3],[1005,351,141,111,2],[933,478,138,104,4],[1295,365,55,45,2],[87,475,164,148,-7],[1372,527,174,151,7]]
 const screens=coords.map(([x,y,w,h,a],j)=>{
@@ -376,14 +372,28 @@ ctx.drawImage(atlas,glyph*16,phase<.29?20:0,16,20,Math.round(x-6+(1-phase)**2*(9
 }
 
 const pregunta=fin.querySelector('.canales'), encabezado=fin.querySelector('.encabezado')
-const piezas=[pregunta,encabezado,fin.querySelector('footer'),fin.querySelector('.humano')]
+const piezas=[pregunta,fin.querySelector('footer'),fin.querySelector('.humano')]
 const nota=fin.querySelector('.nota'),hola=fin.querySelector('.llegada'),titular=fin.querySelector('h2')
 let last=-200, lastType=-200, anterior=-1, alto, ancho, movil, preparar=true
 const mide=()=>{
  ancho=fin.clientWidth;alto=fin.clientHeight;movil=ancho<=alto
  preparar=true
 }
-mide()
+/* La barra de arriba y los botones: ./boton.js */
+const arriba=[...encabezado.querySelectorAll('b,span,a')].map(e=>new Boton(e,{fijo:e.tagName!=='A'}))
+const abajo=[new Boton(cta,{cuadro:true}),...[...fin.querySelectorAll('.redes a,footer a')].map(e=>new Boton(e))]
+sueltos([...document.querySelectorAll('.cmd')])
+let topOn=false,pieOn=false
+function medidaBotones(){
+ for(const b of [...arriba,...abajo])b.mide()
+}
+function prende(p){
+ const a=p>.3,b=p>.84
+ if(a!==topOn){topOn=a;arriba.forEach((q,i)=>a?q.aparece(i*.12):q.oculta())}
+ if(b!==pieOn){pieOn=b;abajo.forEach((q,i)=>b?q.aparece(i?.2+i*.1:0):q.oculta())}
+}
+mide();medidaBotones()
+new ResizeObserver(medidaBotones).observe(fin);document.fonts.load('20px VT323').then(medidaBotones)
 new ResizeObserver(mide).observe(fin)
 document.fonts.ready.then(()=>{letters();preparar=true})
 const entradas=['#uno','#turno','#sistema','.estudio','.pozo']
@@ -421,14 +431,10 @@ function pinta(p,t){
    hola.style.opacity=s(.305,.455)
    nota.style.opacity=s(.735,.90)
    titular.inert=p<.86
+   prende(p);encabezado.inert=p<.36
    for(const item of piezas){item.style.opacity=s(.79,.988);item.inert=p<.89}
    if(!confirmado&&p>.3){confirmado=true;log('welcome back')}
    anterior=p
- }
- const barra=$('#vrm-bar')
- if(barra&&!quieto){
-   barra.style.opacity=p>0?String(1-s(0,.09)):''
-   barra.inert=p>.075
  }
  if(p<.05)return
  const tick=t-last>63||preparar||quieto
@@ -457,8 +463,6 @@ function fallback(){
  document.fonts.ready.then(()=>pinta(1,4000))
 }
 function salir(){
- const barra=$('#vrm-bar')
- if(barra){barra.style.opacity='';barra.inert=false}
  if(tele.open)tele.close()
 }
 return {pinta,fallback,salir}
